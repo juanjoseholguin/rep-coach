@@ -24,8 +24,11 @@ nav.glass { bottom: calc(env(safe-area-inset-bottom) + 10px) !important; padding
 .min-h-dvh.pb-8, .min-h-dvh.pb-10 { padding-top: calc(env(safe-area-inset-top) + 16px) !important; padding-bottom: calc(env(safe-area-inset-bottom) + 24px) !important; }
 
 /* Demo del ejercicio: alterna las dos posiciones como un video corto */
-.demo-b { animation: demo 2.4s ease-in-out infinite; will-change: opacity; }
-@keyframes demo { 0%, 30% { opacity: 0 } 45%, 80% { opacity: 1 } 95%, 100% { opacity: 0 } }
+/* Las fotos traen 2 posiciones: se mezclan sin cortes (ida y vuelta) con un leve movimiento de cámara. */
+.demo-a { animation: demo-cam 3.2s ease-in-out infinite alternate; will-change: transform; }
+.demo-b { animation: demo 3.2s cubic-bezier(.45,0,.55,1) infinite alternate, demo-cam 3.2s ease-in-out infinite alternate; will-change: opacity, transform; }
+@keyframes demo { 0%, 12% { opacity: 0 } 88%, 100% { opacity: 1 } }
+@keyframes demo-cam { from { transform: scale(1) translateY(0) } to { transform: scale(1.04) translateY(-1.5%) } }
 
 /* Tarjeta principal con degradado deportivo (violeta, rosa, naranja) */
 .hero { background: linear-gradient(135deg, #6d28d9 0%, #c026d3 55%, #ff5a36 100%); }

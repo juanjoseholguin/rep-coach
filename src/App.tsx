@@ -26,7 +26,7 @@ function Demo({ ex }: { ex: Ex }) {
   if (!ex.img || bad === 2) return <Thumb ex={ex} big />
   const a = IMG + ex.img, b = a.replace('/0.jpg', '/1.jpg')
   return <div className="relative h-60 w-full overflow-hidden rounded-[28px] bg-raise">
-    <img src={a} alt={'Cómo se hace ' + ex.name} decoding="async" onError={() => setBad(2)} className="absolute inset-0 h-full w-full object-cover" />
+    <img src={a} alt={'Cómo se hace ' + ex.name} decoding="async" onError={() => setBad(2)} className={`absolute inset-0 h-full w-full object-cover ${bad === 0 ? 'demo-a' : ''}`} />
     {bad === 0 && <img src={b} alt="" decoding="async" onError={() => setBad(1)} className="demo-b absolute inset-0 h-full w-full object-cover" />}
   </div>
 }
@@ -132,7 +132,7 @@ function Coach({ open, close }: { open: boolean; close: () => void }) {
     <div className="grid max-h-[46dvh] gap-2 overflow-y-auto pr-1" aria-live="polite">{list.map((m, k) => <motion.div key={k} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }} className={`flex items-end gap-2 ${m.me ? 'justify-end' : ''}`}>
       {!m.me && <img src="/img/coach.webp" alt="" width={28} height={28} className="h-7 w-7 flex-none" />}
       <p className={`max-w-[82%] rounded-2xl px-3 py-2 text-[15px] ${m.me ? 'rounded-br-md bg-ember text-ink-900' : 'rounded-bl-md bg-raise'}`}>{m.t}</p></motion.div>)}<div ref={end} /></div>
-    <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">{STARTERS.map(q => <button key={q} onClick={() => ask(q)} className="flex-none rounded-full border border-line bg-raise px-3 py-2 text-sm">{q}</button>)}</div>
+    <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">{STARTERS.map(q => <button key={q} onClick={() => ask(q)} className="flex-none rounded-full border border-line bg-raise px-3 py-2 text-sm">{q}</button>)}</div>
     <form className="mt-2 flex gap-2" onSubmit={e => { e.preventDefault(); ask(txt) }}><input value={txt} onChange={e => setTxt(e.target.value)} placeholder="Escribe tu duda" aria-label="Tu pregunta para el coach" className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-ink-900 px-3 text-base outline-none focus:border-ember" />
       <button aria-label="Enviar" className="grid h-12 w-12 place-items-center rounded-xl bg-ember text-ink-900"><Ico d={I.up} /></button></form>
     <p className="mt-2 text-center text-[11px] text-mut">Responde con tu rutina y tus datos. No reemplaza a un entrenador ni a un médico.</p>
@@ -288,8 +288,8 @@ function Music({ open, close }: { open: boolean; close: () => void }) {
   useEffect(() => { if (open) setSeen(true) }, [open])
   if (!seen) return null
   const n = sp.now, uri = redirectUri()
-  return <div className={'fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md p-3 transition-transform duration-300 ease-out ' + (open ? 'translate-y-0' : 'pointer-events-none translate-y-[110%]')}>
-    <div className="glass max-h-[85dvh] overflow-y-auto rounded-[28px] border border-line p-4 shadow-2xl">
+  return <div inert={!open} className={'fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md p-3 transition-transform duration-300 ease-out ' + (open ? 'translate-y-0' : 'pointer-events-none translate-y-[110%]')}>
+    <div className="glass max-h-[85dvh] overflow-y-auto overflow-x-hidden rounded-[28px] border border-line p-4 shadow-2xl">
       <div className="mb-3 flex items-center justify-between"><p className="display flex items-center gap-2 text-lg"><span className="text-[#1ed760]"><Ico d={I.music} s={20} /></span>Tu Spotify</p><button aria-label="Cerrar música" onClick={close} className="grid h-9 w-9 place-items-center rounded-xl bg-raise"><Ico d={I.x} s={18} /></button></div>
       {sp.linked ? <>
         {n ? <div className="flex items-center gap-3">{n.art ? <img src={n.art} alt="" width={72} height={72} className="h-18 w-18 flex-none rounded-2xl" /> : <span className="grid h-18 w-18 place-items-center rounded-2xl bg-raise"><Ico d={I.music} /></span>}
@@ -305,8 +305,8 @@ function Music({ open, close }: { open: boolean; close: () => void }) {
       </> : <>
         <p className="text-sm text-mut">Pones tu música en Spotify como siempre y desde aquí la pausas o la cambias sin salir de la sesión. Se conecta una sola vez:</p>
         <ol className="mt-3 grid gap-2 text-sm">
-          <li className="flex gap-2"><b className="text-ember">1.</b><span>Entra a <a className="text-[#1ed760] underline" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">developer.spotify.com/dashboard</a> con tu cuenta y crea una app (es gratis). En API marca Web API.</span></li>
-          <li className="flex gap-2"><b className="text-ember">2.</b><span>En Redirect URI pega esto: <button onClick={() => { navigator.clipboard?.writeText(uri); setCopied(true) }} className="mt-1 block w-full truncate rounded-lg bg-ink-900 px-2 py-1.5 text-left font-mono text-xs text-ink">{uri} <span className="text-ember">{copied ? '· copiado' : '· copiar'}</span></button></span></li>
+          <li className="flex gap-2"><b className="text-ember">1.</b><span className="min-w-0">Entra a <a className="text-[#1ed760] underline" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">developer.spotify.com/dashboard</a> con tu cuenta y crea una app (es gratis). En API marca Web API.</span></li>
+          <li className="flex gap-2"><b className="text-ember">2.</b><span className="min-w-0">En Redirect URI pega esto: <button onClick={() => { navigator.clipboard?.writeText(uri); setCopied(true) }} className="mt-1 block w-full break-all rounded-lg bg-ink-900 px-2 py-1.5 text-left font-mono text-xs text-ink">{uri} <span className="text-ember">{copied ? '· copiado' : '· copiar'}</span></button></span></li>
           <li className="flex gap-2"><b className="text-ember">3.</b><span>Copia el Client ID de la app y pégalo aquí:</span></li></ol>
         <div className="mt-2 flex gap-2"><input value={cid || sp.cid} onChange={e => setCid(e.target.value)} placeholder="Client ID" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-ink-900 px-3 font-mono text-sm outline-none focus:border-ember" />
           <button onClick={() => { const v = (cid || sp.cid).trim(); if (/^[0-9a-f]{32}$/i.test(v)) { setClientId(v); connect() } else sp.setMsg('El Client ID tiene 32 letras y números. Cópialo otra vez de tu app de Spotify.') }} className="h-11 rounded-xl bg-[#1ed760] px-4 font-semibold text-black">Conectar</button></div>
