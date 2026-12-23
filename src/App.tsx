@@ -12,7 +12,7 @@ const spring = { type: 'spring', stiffness: 380, damping: 30 } as const
 const Ico = ({ d, s = 22 }: { d: string; s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 const I = { home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', chart: 'M4 19V5M4 19h16M8 15l4-4 3 3 5-6', trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', x: 'M18 6 6 18M6 6l12 12', check: 'M5 12l5 5L20 7', minus: 'M5 12h14', plus: 'M12 5v14M5 12h14', back: 'M15 18l-6-6 6-6', up: 'M12 19V5M5 12l7-7 7 7', flame: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 4 0-3 0-5 0-7z', dots: 'M5 12h.01M12 12h.01M19 12h.01', swap: 'M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7', bolt: 'M13 2 4 14h7l-1 8 9-12h-7z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', play: 'M7 4v16l13-8z', clock: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', body: 'M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 9h12M12 9v6M9 22l3-7 3 7', music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' }
 const Btn = ({ children, onClick, kind = 'main', className = '', label }: { children: ReactNode; onClick?: () => void; kind?: 'main' | 'soft' | 'ghost'; className?: string; label?: string }) => (
-  <motion.button whileTap={{ scale: .95 }} whileHover={{ y: -1 }} aria-label={label} onClick={onClick} className={`h-14 rounded-2xl px-5 font-semibold ${{ main: 'bg-ember text-ink-900 shadow-[0_12px_32px_-12px_#c8ff1e]', soft: 'border border-line bg-raise', ghost: 'text-mut' }[kind]} ${className}`}>{children}</motion.button>
+  <motion.button whileTap={{ scale: .95 }} whileHover={{ y: -1 }} aria-label={label} onClick={onClick} className={`h-14 rounded-2xl px-5 font-semibold ${{ main: 'bg-ember text-ink-900 shadow-[0_12px_32px_-12px_#e2f53c]', soft: 'border border-line bg-raise', ghost: 'text-mut' }[kind]} ${className}`}>{children}</motion.button>
 )
 const Count = ({ v }: { v: number }) => { const r = useRef<HTMLSpanElement>(null); const prev = useRef(0)
   useEffect(() => { const c = animate(prev.current, v, { duration: .8, ease: 'easeOut', onUpdate: x => { if (r.current) r.current.textContent = String(Math.round(x)) } }); prev.current = v; return () => c.stop() }, [v]); return <span ref={r} className="tabular-nums">{v}</span> }
@@ -45,7 +45,7 @@ function XpFloat() {
   return <div className="pointer-events-none fixed inset-x-0 top-16 z-[60] flex justify-center"><AnimatePresence>{list.map(x => <motion.span key={x.id} initial={{ y: 10, opacity: 0, scale: .8 }} animate={{ y: -30, opacity: 1, scale: 1 }} exit={{ opacity: 0, y: -60 }} className="absolute flex items-center gap-1 rounded-full bg-ember px-3 py-1 font-display text-ink-900"><Ico d={I.bolt} s={16} />+{x.n} XP</motion.span>)}</AnimatePresence></div>
 }
 function Confetti() {
-  const bits = useMemo(() => Array.from({ length: 36 }, (_, i) => ({ i, x: (Math.random() - .5) * 360, r: Math.random() * 540, c: ['#c8ff1e', '#ff7a29', '#f7f5ff'][i % 3], d: Math.random() * .3 })), [])
+  const bits = useMemo(() => Array.from({ length: 36 }, (_, i) => ({ i, x: (Math.random() - .5) * 360, r: Math.random() * 540, c: ['#e2f53c', '#3fe0c0', '#eefaf6'][i % 3], d: Math.random() * .3 })), [])
   return <div className="pointer-events-none absolute inset-x-0 top-1/3 flex justify-center">{bits.map(b => <motion.i key={b.i} initial={{ y: 0, x: 0, opacity: 1 }} animate={{ y: [0, -220, 420], x: b.x, rotate: b.r, opacity: [1, 1, 0] }} transition={{ duration: 1.8, delay: b.d, ease: 'easeOut' }} className="absolute h-3 w-2 rounded-sm" style={{ background: b.c }} />)}</div>
 }
 function Rewards() {
@@ -100,7 +100,7 @@ function Setup() {
           {q.kind === 'text' && <input autoFocus value={p.name} onChange={e => setP({ ...p, name: e.target.value })} placeholder="Tu nombre" className="h-16 rounded-2xl border border-line bg-card px-5 text-lg outline-none focus:border-ember" />}
           {q.kind === 'body' && <>{num('weight', 'Peso', 'kg')}{num('height', 'Estatura', 'cm')}{num('age', 'Edad', 'años')}</>}
           {q.kind === 'range' && <div className="rounded-3xl border border-line bg-card p-6"><p className="display text-6xl text-ember">{p.minutes}<span className="ml-2 text-2xl text-mut">min</span></p>
-            <input type="range" min={30} max={120} step={15} value={p.minutes} onChange={e => setP({ ...p, minutes: +e.target.value })} aria-label="Minutos por sesión" className="mt-6 w-full accent-[#c8ff1e]" /><div className="mt-2 flex justify-between text-xs text-mut"><span>30 min</span><span>2 h</span></div></div>}
+            <input type="range" min={30} max={120} step={15} value={p.minutes} onChange={e => setP({ ...p, minutes: +e.target.value })} aria-label="Minutos por sesión" className="mt-6 w-full accent-[#e2f53c]" /><div className="mt-2 flex justify-between text-xs text-mut"><span>30 min</span><span>2 h</span></div></div>}
           {q.o?.map(([v, l], i) => { const on = q.kind === 'many' ? (val as string[]).includes(v as string) : val === v
             return <motion.button initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: i * .04 }} whileTap={{ scale: .97 }} key={String(v)} onClick={() => pick(v)} aria-pressed={on} className={`flex h-16 items-center justify-between rounded-2xl border px-5 text-left text-lg transition-colors ${on ? 'border-ember bg-ember/10' : 'border-line bg-card'}`}>{l}<AnimatePresence>{on && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="grid h-7 w-7 place-items-center rounded-full bg-ember text-ink-900"><Ico d={I.check} s={16} /></motion.span>}</AnimatePresence></motion.button> })}
         </div></motion.div></AnimatePresence>
@@ -113,7 +113,7 @@ function Setup() {
 function LevelCard() {
   const s = useStore(); const lv = level(s.xp)
   return <div className="flex items-center gap-4 rounded-3xl border border-line bg-card p-4">
-    <div className="relative grid h-16 w-16 place-items-center"><svg width="64" height="64" className="-rotate-90"><circle cx="32" cy="32" r="28" stroke="#221e4b" strokeWidth="6" fill="none" /><motion.circle cx="32" cy="32" r="28" stroke="#c8ff1e" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray={176} initial={{ strokeDashoffset: 176 }} animate={{ strokeDashoffset: 176 * (1 - lv.pct) }} transition={{ duration: 1, ease: 'easeOut' }} /></svg><span className="absolute display text-xl">{lv.n}</span></div>
+    <div className="relative grid h-16 w-16 place-items-center"><svg width="64" height="64" className="-rotate-90"><circle cx="32" cy="32" r="28" stroke="#17302c" strokeWidth="6" fill="none" /><motion.circle cx="32" cy="32" r="28" stroke="#e2f53c" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray={176} initial={{ strokeDashoffset: 176 }} animate={{ strokeDashoffset: 176 * (1 - lv.pct) }} transition={{ duration: 1, ease: 'easeOut' }} /></svg><span className="absolute display text-xl">{lv.n}</span></div>
     <div className="flex-1"><p className="display text-lg text-ember">{lv.name}</p><p className="text-sm text-mut"><Count v={s.xp} /> XP · faltan {lv.to - s.xp} para nivel {lv.n + 1}</p></div>
     <div className="grid justify-items-center rounded-2xl bg-raise px-3 py-2"><motion.span animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: 0, duration: 1.6 }} className="text-ember"><Ico d={I.flame} s={20} /></motion.span><span className="display">{streak(s.done)}</span></div>
   </div>
@@ -121,7 +121,7 @@ function LevelCard() {
 const AVATARS = [['a-pesas', 'Pesas'], ['a-pesas2', 'Pesas'], ['a-correr', 'Correr'], ['a-bici', 'Bici'], ['a-nadar', 'Nadar'], ['a-escalar', 'Escalar'], ['a-basket', 'Basket'], ['a-surf', 'Surf'], ['a-yoga', 'Yoga'], ['a-gimnasia', 'Gimnasia'], ['a-futbol', 'Fútbol'], ['a-boxeo', 'Boxeo']] as const
 function Avatar({ size }: { size: number }) {
   const s = useStore(); const id = s.avatar ?? 'a-pesas'
-  return <span className="hero grid flex-none place-items-center rounded-full shadow-[0_10px_30px_-10px_#c026d3]" style={{ width: size, height: size }}><img src={'/img/' + id + '.webp'} alt="Tu muñequito" width={size * .72} height={size * .72} className="trophy" style={{ width: size * .72, height: size * .72 }} /></span>
+  return <span className="hero grid flex-none place-items-center rounded-full shadow-[0_10px_30px_-12px_#3fe0c0]" style={{ width: size, height: size }}><img src={'/img/' + id + '.webp'} alt="Tu muñequito" width={size * .72} height={size * .72} className="trophy" style={{ width: size * .72, height: size * .72 }} /></span>
 }
 type Msg = { me: boolean; t: string }
 function Coach({ open, close }: { open: boolean; close: () => void }) {
@@ -140,7 +140,7 @@ function Coach({ open, close }: { open: boolean; close: () => void }) {
 }
 function CoachCard() {
   const [open, setOpen] = useState(false)
-  return <><motion.button whileTap={{ scale: .97 }} onClick={() => setOpen(true)} className="hero-soft flex items-center gap-3 rounded-3xl border border-violet/40 p-3 pr-4 text-left">
+  return <><motion.button whileTap={{ scale: .97 }} onClick={() => setOpen(true)} className="hero-soft flex items-center gap-3 rounded-3xl border border-mint/30 p-3 pr-4 text-left">
     <img src="/img/coach.webp" alt="" width={52} height={52} className="trophy h-13 w-13 flex-none" />
     <span className="flex-1"><b className="block">Pregúntale al coach</b><span className="text-sm text-mut">Qué te toca, cuándo subir peso, dudas de espalda</span></span><span className="rotate-180 text-ember"><Ico d={I.back} s={18} /></span></motion.button>
     <Coach open={open} close={() => setOpen(false)} /></>
@@ -157,7 +157,7 @@ function Today({ start }: { start: (c?: Session) => void }) {
         <Avatar size={64} /></div>
       <LevelCard />
       <CoachCard />
-      <motion.section layout className="relative overflow-hidden rounded-[28px] border border-line bg-card"><div className="hero absolute inset-x-0 top-0 h-28 opacity-90" />
+      <motion.section layout className="relative overflow-hidden rounded-[28px] border border-line bg-card"><div className="hero absolute inset-x-0 top-0 h-28" />
         <motion.div animate={{ x: [0, 20, 0], y: [0, 10, 0] }} transition={{ repeat: 0, duration: 6 }} className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-ember/30 blur-3xl" />
         <div className="relative flex items-start justify-between p-5"><div><p className="text-sm text-white/80">Sesión {(s.next % N) + 1} de {N} · {s.routine.minutes} min</p><p className="display mt-1 text-2xl">{ses.focus}</p>{ses.note && <p className="mt-2 text-sm font-medium text-white">{ses.note}</p>}</div>
           <button aria-label="Opciones de la sesión" onClick={() => setMenu(true)} className="grid h-10 w-10 place-items-center rounded-xl bg-black/25 text-white"><Ico d={I.dots} /></button></div>
@@ -197,7 +197,7 @@ function Rest({ secs, onDone }: { secs: number; onDone: () => void }) {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 grid place-items-center bg-ink-900/95 backdrop-blur-md" role="timer" aria-live="polite">
       <motion.div animate={{ scale: [1, 1.08, 1] }} transition={{ repeat: 0, duration: 2 }} className="absolute h-72 w-72 rounded-full bg-mint/20 blur-3xl" />
       <div className="relative grid justify-items-center gap-6"><p className="display text-mut">Descansa</p>
-        <div className="relative grid place-items-center"><svg width="210" height="210" className="-rotate-90"><circle cx="105" cy="105" r="92" stroke="#221e4b" strokeWidth="12" fill="none" /><motion.circle cx="105" cy="105" r="92" stroke="url(#g)" strokeWidth="12" fill="none" strokeLinecap="round" strokeDasharray={c} animate={{ strokeDashoffset: c * (1 - left / total) }} transition={{ ease: 'linear', duration: 1 }} /><defs><linearGradient id="g"><stop stopColor="#ff7a29" /><stop offset="1" stopColor="#c8ff1e" /></linearGradient></defs></svg>
+        <div className="relative grid place-items-center"><svg width="210" height="210" className="-rotate-90"><circle cx="105" cy="105" r="92" stroke="#17302c" strokeWidth="12" fill="none" /><motion.circle cx="105" cy="105" r="92" stroke="url(#g)" strokeWidth="12" fill="none" strokeLinecap="round" strokeDasharray={c} animate={{ strokeDashoffset: c * (1 - left / total) }} transition={{ ease: 'linear', duration: 1 }} /><defs><linearGradient id="g"><stop stopColor="#3fe0c0" /><stop offset="1" stopColor="#e2f53c" /></linearGradient></defs></svg>
           <p className="absolute display text-6xl tabular-nums">{Math.floor(Math.max(left, 0) / 60)}:{String(Math.max(left, 0) % 60).padStart(2, '0')}</p></div>
         <div className="flex gap-3"><Btn kind="soft" onClick={() => { setLeft(l => l + 15); setTotal(t => t + 15) }}>+15 s</Btn><Btn onClick={onDone}>Listo</Btn></div></div>
     </motion.div>
@@ -257,7 +257,7 @@ function Hold({ id, secs, sides, n, done, onSet }: { id: string; secs: number; s
   return <div className="grid justify-items-center gap-4">
     {sides > 1 && <div className="flex w-full gap-2">{['Izquierdo', 'Derecho'].map((l, k) => <span key={l} className={`flex-1 rounded-xl py-2 text-center text-sm font-semibold ${k === side ? 'bg-ember text-ink-900' : k < side ? 'bg-ember/20 text-ember' : 'bg-raise text-mut'}`}>{k < side ? '✓ ' : ''}{l}</span>)}</div>}
     {sides > 1 && side > 0 && fresh && <p role="status" className="rounded-xl bg-mint/15 px-3 py-2 text-sm font-medium text-mint">Cambia de lado y dale cuando estés listo</p>}
-    <div className="relative grid place-items-center"><svg width="132" height="132" className="-rotate-90"><circle cx="66" cy="66" r="54" stroke="#221e4b" strokeWidth="10" fill="none" /><circle cx="66" cy="66" r="54" stroke="#c8ff1e" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - left / secs)} style={{ transition: 'stroke-dashoffset .25s linear' }} /></svg>
+    <div className="relative grid place-items-center"><svg width="132" height="132" className="-rotate-90"><circle cx="66" cy="66" r="54" stroke="#17302c" strokeWidth="10" fill="none" /><circle cx="66" cy="66" r="54" stroke="#e2f53c" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - left / secs)} style={{ transition: 'stroke-dashoffset .25s linear' }} /></svg>
       <p className="absolute display text-4xl tabular-nums">{mm}:{ss}</p></div>
     <p className="text-sm text-mut">Serie {Math.min(done + 1, n)} de {n}{sideName && ' · ' + sideName}</p>
     <div className="flex w-full gap-2"><Btn className="flex-1" onClick={toggle}>{run ? 'Pausar' : !fresh ? 'Seguir' : sides > 1 ? `Empezar ${side === 0 ? 'izquierdo' : 'derecho'} · ${len}` : 'Empezar ' + len}</Btn>

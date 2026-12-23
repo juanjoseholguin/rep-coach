@@ -32,8 +32,8 @@ export function Body({ value, onChange, off = [] }: { value: string[]; onChange:
   const [side, setSide] = useState<'front' | 'back'>('front')
   const parts = side === 'front' ? FRONT : BACK
   const toggle = (g: string) => { if (off.includes(g)) return; onChange(value.includes(g) ? value.filter(x => x !== g) : [...value, g]) }
-  const fill = (g: string | null) => !g ? '#221e4b' : value.includes(g) ? '#c8ff1e' : off.includes(g) ? '#1a1740' : '#3a3478'
-  const shape = (p: Part, k: number) => <path key={k} d={p.d} fill={fill(p.g)} stroke="#0a0918" strokeWidth="2" strokeLinejoin="round" filter={p.g && value.includes(p.g) ? 'url(#glow)' : undefined}
+  const fill = (g: string | null) => !g ? '#17302c' : value.includes(g) ? '#e2f53c' : off.includes(g) ? '#132723' : '#2a5049'
+  const shape = (p: Part, k: number) => <path key={k} d={p.d} fill={fill(p.g)} stroke="#07100f" strokeWidth="2" strokeLinejoin="round" filter={p.g && value.includes(p.g) ? 'url(#glow)' : undefined}
     style={{ transition: 'fill 150ms ease-out', cursor: p.g && !off.includes(p.g) ? 'pointer' : 'default' }} onClick={() => p.g && toggle(p.g)} />
   const chips = side === 'front' ? FRONT_ORDER : BACK_ORDER
   return <div className="grid gap-3">
@@ -41,11 +41,11 @@ export function Body({ value, onChange, off = [] }: { value: string[]; onChange:
       {side === s && <motion.span layoutId="bodyside" className="absolute inset-0 rounded-full bg-ember" transition={{ duration: .2, ease: 'easeOut' }} />}<span className="relative">{s === 'front' ? 'De frente' : 'De espalda'}</span></button>)}</div>
     <motion.svg key={side} initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .2, ease: 'easeOut' }} viewBox="30 4 140 360" className="mx-auto h-72 w-auto" role="img" aria-label={side === 'front' ? 'Cuerpo de frente' : 'Cuerpo de espalda'}>
       <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
-      <circle cx="100" cy="32" r="18" fill="#221e4b" stroke="#0a0918" strokeWidth="2" />
-      <path d="M92 48 L108 48 L110 64 L90 64 Z" fill="#221e4b" />
-      <path d="M82 64 C88 62 112 62 118 64 L128 76 L124 196 L76 196 L72 76 Z" fill="#221e4b" />
-      <path d="M78 196 L122 196 L118 284 L104 284 L100 214 L96 284 L82 284 Z" fill="#221e4b" />
-      <ellipse cx="86" cy="362" rx="9" ry="5" fill="#221e4b" /><ellipse cx="114" cy="362" rx="9" ry="5" fill="#221e4b" />
+      <circle cx="100" cy="32" r="18" fill="#17302c" stroke="#07100f" strokeWidth="2" />
+      <path d="M92 48 L108 48 L110 64 L90 64 Z" fill="#17302c" />
+      <path d="M82 64 C88 62 112 62 118 64 L128 76 L124 196 L76 196 L72 76 Z" fill="#17302c" />
+      <path d="M78 196 L122 196 L118 284 L104 284 L100 214 L96 284 L82 284 Z" fill="#17302c" />
+      <ellipse cx="86" cy="362" rx="9" ry="5" fill="#17302c" /><ellipse cx="114" cy="362" rx="9" ry="5" fill="#17302c" />
       <g>{parts.map(shape)}<g transform="translate(200 0) scale(-1 1)">{parts.map(shape)}</g></g>
     </motion.svg>
     <div className="flex flex-wrap justify-center gap-2">{chips.map(g => { const on = value.includes(g), no = off.includes(g)

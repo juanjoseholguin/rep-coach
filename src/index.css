@@ -2,20 +2,19 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Clash Display", ui-sans-serif, system-ui, sans-serif;
-  --color-ink-900: #0a0918; --color-card: #151331; --color-raise: #221e4b; --color-line: #332d68;
-  --color-ink: #f7f5ff; --color-mut: #aba5d9; --color-ember: #c8ff1e; --color-mint: #ff7a29; --color-ok: #c8ff1e;
-  --color-violet: #8b5cf6; --color-pink: #ff3d8b;
+  --color-ink-900: #07100f; --color-card: #0f201e; --color-raise: #17302c; --color-line: #21403b;
+  --color-ink: #eefaf6; --color-mut: #8fb0a9; --color-ember: #e2f53c; --color-mint: #3fe0c0; --color-ok: #3fe0c0;
 }
-html { background: #0a0918; color: #f7f5ff; -webkit-tap-highlight-color: transparent; }
+html { background: #07100f; color: #eefaf6; -webkit-tap-highlight-color: transparent; }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 .font-display { font-weight: 700; letter-spacing: -0.03em; }
-button { cursor: pointer; } :focus-visible { outline: 2px solid #c8ff1e; outline-offset: 2px; }
+button { cursor: pointer; } :focus-visible { outline: 2px solid #e2f53c; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-body { background: radial-gradient(110% 55% at 100% 0%, #3a1a8a 0%, transparent 55%), radial-gradient(90% 45% at 0% 100%, #5a1150 0%, transparent 60%), #0a0918; background-attachment: fixed; min-height: 100dvh; }
+body { background: radial-gradient(120% 60% at 100% 0%, #0f3a34 0%, transparent 55%), radial-gradient(80% 40% at 0% 100%, #0c2b27 0%, transparent 60%), #07100f; background-attachment: fixed; min-height: 100dvh; }
 .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; text-transform: uppercase; line-height: .95; }
-.glass { background: color-mix(in oklab, #151331 80%, transparent); backdrop-filter: blur(14px); }
+.glass { background: color-mix(in oklab, #0f201e 82%, transparent); backdrop-filter: blur(14px); }
 input[type=number] { -moz-appearance: textfield; } input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
-.h-16.w-16.rounded-3xl.bg-ember { background: url(/logo.svg) center/78% no-repeat #c8ff1e; } .h-16.w-16.rounded-3xl.bg-ember svg { display: none; }
+.h-16.w-16.rounded-3xl.bg-ember { background: url(/logo.svg) center/78% no-repeat #e2f53c; } .h-16.w-16.rounded-3xl.bg-ember svg { display: none; }
 /* iPhone instalado: separa todo de la barra de inicio y del notch */
 button { touch-action: manipulation; }
 nav.glass { bottom: calc(env(safe-area-inset-bottom) + 10px) !important; padding-bottom: 8px !important; }
@@ -30,9 +29,9 @@ nav.glass { bottom: calc(env(safe-area-inset-bottom) + 10px) !important; padding
 @keyframes demo { 0%, 12% { opacity: 0 } 88%, 100% { opacity: 1 } }
 @keyframes demo-cam { from { transform: scale(1) translateY(0) } to { transform: scale(1.04) translateY(-1.5%) } }
 
-/* Tarjeta principal con degradado deportivo (violeta, rosa, naranja) */
-.hero { background: linear-gradient(135deg, #6d28d9 0%, #c026d3 55%, #ff5a36 100%); }
-.hero-soft { background: linear-gradient(135deg, color-mix(in oklab, #6d28d9 45%, #151331), color-mix(in oklab, #ff3d8b 30%, #151331)); }
+/* Tarjeta principal: los mismos verdes de Rep, con un toque de lima */
+.hero { background: radial-gradient(120% 140% at 100% 0%, color-mix(in oklab, #e2f53c 22%, transparent) 0%, transparent 55%), linear-gradient(135deg, #17302c 0%, #1c4a41 100%); }
+.hero-soft { background: linear-gradient(135deg, #17302c, color-mix(in oklab, #3fe0c0 14%, #0f201e)); }
 .trophy { filter: drop-shadow(0 8px 14px rgb(0 0 0 / .45)); }
 .trophy-off { filter: grayscale(1) brightness(.55); opacity: .5; }
 .eq i { animation: eq 1s ease-in-out infinite; transform-origin: bottom; } .eq i:nth-child(2) { animation-delay: .2s } .eq i:nth-child(3) { animation-delay: .4s }
