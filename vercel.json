@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "crons": [{ "path": "/api/ping", "schedule": "17 14 * * *" }],
+  "rewrites": [
+    { "source": "/logo.svg", "destination": "/rep-mark.png" },
+    { "source": "/icon.svg", "destination": "/icon-512.png" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

@@ -1,16 +1,29 @@
 # Rep
 
-A mobile-first AI strength coach. It plans each set, adjusts the weight from how the last one felt (RPE) and explains why.
+Tu gimnasio como un juego. Rep es una PWA que te lleva serie por serie en tu rutina, te avisa cuándo subir el peso y premia la constancia con XP, niveles, misiones y medallas.
 
-**Live demo:** https://rep-coach-eight.vercel.app
-**Case study:** behance.net/juanjoseholguin
+**Demo:** https://rep-coach-eight.vercel.app
+**Caso de estudio:** behance.net/juanjoseholguin
+
+## Qué hace
+- Rutina por sesiones con calentamiento al inicio, temporizador de descanso y de planchas (cuenta los dos lados en los ejercicios "por lado").
+- Alternativas reales por ejercicio, "máquina ocupada: hacerlo al final" y cambio de músculo tocando un cuerpo.
+- Pesos en kg o lb, editables escribiendo; la serie editada se copia a las siguientes.
+- Retoma la sesión si sales de la app.
+- Control de tu Spotify (Web API con PKCE, sin servidor).
+- Coach Rep: asistente que responde con tu rutina y tus datos, sin IA de pago.
+- Medallas 3D y muñequito de perfil haciendo deporte.
 
 ## Stack
-HTML · CSS · vanilla JavaScript, no build step
+Vite · React 19 · TypeScript · Tailwind CSS v4 · Motion. Desplegado en Vercel.
 
-## Run locally
+## Correr en local
 ```bash
-open index.html
+npm install
+npm run dev
 ```
 
-Design and front-end by Juan José Holguín · Cali, 2026
+## Créditos
+Ilustraciones 3D: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) de Microsoft (licencia MIT). Imágenes de ejercicios: [free-exercise-db](https://github.com/yuhonas/free-exercise-db).
+
+Diseño y front-end por Juan José Holguín · Cali, 2026

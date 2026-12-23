@@ -1,106 +1,22 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rep · AI strength coach</title><meta name="description" content="Rep: an AI strength coach that plans every set, adjusts the weight from how the last one felt, and explains why. By Juan José Holguín.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0e0e10;--card:#17171b;--raise:#212127;--line:#2a2a31;--ink:#f4f2ee;--mut:#9a98a3;--acc:#ff5b35;--ok:#4ade80}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.app{max-width:430px;margin:0 auto;min-height:100vh;padding:20px 18px 100px;position:relative}
-h1,h2,.big{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-.03em;line-height:1.1}
-h1{font-size:30px}h2{font-size:19px;margin:22px 0 10px}
-.mut{color:var(--mut)}.acc{color:var(--acc)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
-.row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.btn{height:52px;border-radius:16px;background:var(--acc);color:#140804;font-weight:600;width:100%;font-size:16px}
-.btn2{height:44px;border-radius:14px;background:var(--raise);padding:0 16px;font-weight:500}
-button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.pill{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--raise);font-size:12px;color:var(--mut)}
-.pill.a{background:#ff5b3522;color:var(--acc)}
-.ex{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.ex:first-child{border:0}
-.ico{width:44px;height:44px;border-radius:14px;background:var(--raise);display:grid;place-items:center;flex:none;font:700 15px Poppins}
-.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:grid;grid-template-columns:repeat(4,1fr);background:#0e0e10ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 8px 18px}
-.tabs a{display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--mut);text-decoration:none;padding:6px}
-.tabs a.on{color:var(--acc)}.tabs svg{width:22px;height:22px}
-.ring{width:120px;height:120px}
-.set{display:grid;grid-template-columns:28px 1fr 1fr 44px;gap:8px;align-items:center;padding:8px 0}
-.set.done{opacity:.55}.chk{width:40px;height:40px;border-radius:12px;background:var(--raise);display:grid;place-items:center}
-.set.done .chk{background:var(--ok);color:#06210f}
-.step{display:flex;align-items:center;justify-content:space-between;background:var(--raise);border-radius:14px;height:48px;padding:0 6px}
-.step b{font:600 17px Inter}.step button{width:36px;height:36px;border-radius:10px;font-size:20px}
-.rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rpe button{height:56px;border-radius:14px;background:var(--raise);font-size:12px;display:grid;place-items:center}.rpe button b{font-size:18px;display:block}
-.rpe button.on{background:var(--acc);color:#140804}
-.why{border-left:3px solid var(--acc);padding:10px 12px;background:#ff5b350f;border-radius:0 14px 14px 0;font-size:14px}
-.bars{display:flex;align-items:flex-end;gap:6px;height:120px}.bars i{flex:1;background:var(--raise);border-radius:8px 8px 4px 4px}.bars i.a{background:var(--acc)}
-.msg{max-width:85%;padding:10px 14px;border-radius:18px;margin:6px 0;font-size:14px}.me{margin-left:auto;background:var(--acc);color:#140804;border-bottom-right-radius:6px}.ai{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
-.inp{display:flex;gap:8px;position:fixed;bottom:84px;left:50%;transform:translateX(-50%);width:calc(100% - 36px);max-width:394px}
-.inp input{flex:1;height:48px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:16px Inter}
-.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;width:calc(100% - 36px);max-width:394px;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 16px;display:none}
-.timer.on{display:flex}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body><div class="app" id="app"></div>
-<div class="timer row sp" id="timer"><span>Rest · <b id="tt">1:30</b></span><button class="btn2" style="background:#0002" id="skip">Skip</button></div>
-<nav class="tabs" id="tabs"></nav>
-<script>
-{
-const $=s=>document.querySelector(s),K='rep:v1'
-const icons={today:'<path d="M4 12h3l2-6 4 12 2-6h5"/>',workout:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',progress:'<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',coach:'<path d="M4 5h16v11H9l-5 4z"/>'}
-const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`
-let S
-try{S=JSON.parse(localStorage.getItem(K))}catch{}
-S=S||{streak:6,ex:[
- {n:'Bench press',m:'Chest',w:62.5,r:8,last:'60 kg × 8 · felt easy',sets:[0,0,0,0]},
- {n:'Barbell row',m:'Back',w:55,r:10,last:'55 kg × 10 · hard',sets:[0,0,0]},
- {n:'Overhead press',m:'Shoulders',w:37.5,r:8,last:'37.5 kg × 7 · missed 1 rep',sets:[0,0,0]},
- {n:'Pull-ups',m:'Back',w:0,r:8,last:'Bodyweight × 9',sets:[0,0,0]},
- {n:'Incline curl',m:'Arms',w:12,r:12,last:'12 kg × 12 · easy',sets:[0,0]}],cur:0,rpe:3,
- chat:[{a:1,t:'Bench went up 2.5 kg today. Last week all 4 sets felt easy at 60 kg, so you have room.'}]}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}}
-const done=()=>S.ex.reduce((a,e)=>a+e.sets.filter(Boolean).length,0),total=()=>S.ex.reduce((a,e)=>a+e.sets.length,0)
-const kg=w=>w?w+' kg':'BW'
-const V={
-today(){const p=done()/total(),c=2*Math.PI*52
- return `<p class="mut">Thursday · Upper body</p><h1>Ready, Juan.<br><span class="acc">5 lifts, 52 min.</span></h1>
- <div class="card row" style="margin-top:18px;gap:18px"><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="#2a2a31" stroke-width="12" fill="none"/><circle cx="60" cy="60" r="52" stroke="#ff5b35" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" fill="#f4f2ee" font-family="Poppins" font-weight="700" font-size="24">${done()}/${total()}</text></svg>
- <div><p class="big" style="font-size:22px">${S.streak} day streak</p><p class="mut">Recovery 82% · slept 7h 40m</p><span class="pill a" style="margin-top:8px">Push day</span></div></div>
- <div class="why" style="margin-top:14px"><b>Coach:</b> Bench goes to 62.5 kg. Overhead press stays, you missed a rep last week.</div>
- <h2>Today's plan</h2><div class="card">${S.ex.map((e,i)=>`<div class="ex"><span class="ico">${e.n[0]}</span><div style="flex:1"><b>${e.n}</b><p class="mut" style="font-size:13px">${e.sets.length} × ${e.r} · ${kg(e.w)}</p></div>${e.sets.every(Boolean)?'<span class="pill" style="color:#4ade80">Done</span>':''}</div>`).join('')}</div>
- <button class="btn" style="margin-top:16px" data-go="workout">Start workout</button>`},
-workout(){const e=S.ex[S.cur],i=e.sets.findIndex(x=>!x)
- return `<div class="row sp"><button class="btn2" data-prev aria-label="Previous exercise">‹</button><span class="mut">${S.cur+1} of ${S.ex.length}</span><button class="btn2" data-next aria-label="Next exercise">›</button></div>
- <p class="mut" style="margin-top:18px">${e.m}</p><h1>${e.n}</h1><p class="mut">Last time: ${e.last}</p>
- <div class="card" style="margin-top:14px"><div class="set mut" style="font-size:12px"><span>Set</span><span>kg</span><span>Reps</span><span></span></div>
- ${e.sets.map((d,j)=>`<div class="set ${d?'done':''}"><b>${j+1}</b><div class="step"><button data-w="-2.5" aria-label="Less weight">−</button><b>${e.w||'BW'}</b><button data-w="2.5" aria-label="More weight">+</button></div><div class="step"><button data-r="-1" aria-label="Fewer reps">−</button><b>${e.r}</b><button data-r="1" aria-label="More reps">+</button></div><button class="chk" data-set="${j}" aria-label="Log set ${j+1}">${d?'✓':''}</button></div>`).join('')}</div>
- <h2>How did the last set feel?</h2><div class="rpe">${['Easy','Good','Solid','Hard','Max'].map((t,j)=>`<button class="${S.rpe==j?'on':''}" data-rpe="${j}"><b>${j+6}</b>${t}</button>`).join('')}</div>
- <div class="why" style="margin-top:14px">${['Too easy. Next set +2.5 kg.','Keep the weight, add a rep next time.','Right on target. Same weight.','Hard. Keep the weight, rest 30 s longer.','That was max effort. Drop 5% next set.'][S.rpe]}</div>
- ${i<0?'<button class="btn" style="margin-top:16px" data-next>Next exercise</button>':''}`},
-progress(){const w=[52,55,55,57.5,57.5,60,60,62.5]
- return `<h1>Progress</h1><p class="mut">Bench press · last 8 weeks</p>
- <div class="card" style="margin-top:14px"><p class="big" style="font-size:34px">62.5 kg <span class="acc" style="font-size:16px">+20%</span></p><div class="bars" style="margin-top:12px">${w.map((v,i)=>`<i class="${i==7?'a':''}" style="height:${(v-40)/25*100}%"></i>`).join('')}</div></div>
- <div class="row" style="margin-top:12px;gap:10px">${[['Volume','14.2 t','+8%'],['Sessions','23','this cycle'],['PRs','4','this month']].map(([a,b,c])=>`<div class="card" style="flex:1;padding:12px"><p class="mut" style="font-size:12px">${a}</p><p class="big" style="font-size:20px">${b}</p><p class="acc" style="font-size:12px">${c}</p></div>`).join('')}</div>
- <h2>Personal records</h2><div class="card">${[['Deadlift','120 kg × 5','Nov 28'],['Bench press','62.5 kg × 8','Today'],['Pull-ups','BW × 11','Dec 2']].map(([a,b,c])=>`<div class="ex"><span class="ico acc">★</span><div style="flex:1"><b>${a}</b><p class="mut" style="font-size:13px">${b}</p></div><span class="mut" style="font-size:12px">${c}</span></div>`).join('')}</div>`},
-coach(){return `<h1>Coach</h1><p class="mut">Ask why. It always shows its reasons.</p><div style="margin-top:14px">${S.chat.map(m=>`<div class="msg ${m.a?'ai':'me'}">${m.t}</div>`).join('')}</div>
- <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 70px">${['Why not more weight on press?','My shoulder hurts','Swap pull-ups'].map(q=>`<button class="pill" data-q="${q}">${q}</button>`).join('')}</div>
- <form class="inp" id="f"><input id="q" placeholder="Ask your coach" aria-label="Message your coach"><button class="btn" style="width:56px" aria-label="Send">↑</button></form>`}}
-const A={'Why not more weight on press?':'Last week you got 7 of 8 reps at 37.5 kg. I keep the weight until you hit all reps twice in a row.','My shoulder hurts':'Then skip overhead press today. I swapped it for landmine press, which is easier on the shoulder. If the pain lasts, see a physio.','Swap pull-ups':'Done: lat pulldown, 3 × 10 at 45 kg. Same muscles, you control the load.'}
-const ask=t=>{S.chat.push({a:0,t},{a:1,t:A[t]||'Got it. I adjusted today\'s plan and kept the total volume the same.'});save();R()}
-let tm,left
-const rest=()=>{left=90;$('#timer').classList.add('on');clearInterval(tm);tm=setInterval(()=>{left--;$('#tt').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left<=0)stop()},1000)}
-const stop=()=>{clearInterval(tm);$('#timer').classList.remove('on')}
-$('#skip').onclick=stop
-function R(){const v=(location.hash.slice(1)||'today');const view=V[v]?v:'today'
- $('#app').innerHTML=V[view]();$('#tabs').innerHTML=Object.keys(V).map(k=>`<a href="#${k}" class="${k==view?'on':''}" ${k==view?'aria-current="page"':''}>${svg(icons[k])}${k[0].toUpperCase()+k.slice(1)}</a>`).join('')}
-document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const e=S.ex[S.cur],d=b.dataset
- if(d.go)location.hash=d.go
- if(d.w!=null)e.w=Math.max(0,e.w+ +d.w)
- if(d.r!=null)e.r=Math.max(1,e.r+ +d.r)
- if(d.set!=null){e.sets[d.set]=e.sets[d.set]?0:1;if(e.sets[d.set])rest()}
- if(d.rpe!=null)S.rpe=+d.rpe
- if('next' in d)S.cur=(S.cur+1)%S.ex.length
- if('prev' in d)S.cur=(S.cur+S.ex.length-1)%S.ex.length
- if(d.q)return ask(d.q)
- save();R()})
-document.addEventListener('submit',ev=>{ev.preventDefault();const t=$('#q').value.trim();if(t)ask(t)})
-addEventListener('hashchange',R);R()
-}
-</script></body></html>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rep · Tu gimnasio como un juego</title>
+    <meta name="description" content="Rep: tu rutina del gimnasio serie por serie, con misiones, niveles, medallas y aviso para subir el peso. Por Juan José Holguín." />
+    <meta name="theme-color" content="#0a0918" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Rep" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
