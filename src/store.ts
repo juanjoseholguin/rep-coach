@@ -32,6 +32,8 @@ export const useStore = () => useSyncExternalStore(cb => { subs.add(cb); return 
 /** Reps máximas del rango ("8-10" -> 10). Null si no son reps (minutos, segundos). */
 export const maxReps = (reps: string) => /min|s\b|seg/.test(reps) ? null : Number(reps.split('-').pop()!.match(/\d+/)?.[0] ?? 0) || null
 export const today = () => new Date().toLocaleDateString('en-CA')
+/** Lunes de esta semana (la semana va de lunes a domingo). */
+export const monday = (from = new Date()) => { const d = new Date(from); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d }
 export const streak = (done: State['done']) => {
   const days = new Set(done.map(d => d.date)); let n = 0; const d = new Date()
   for (let i = 0; i < 60; i++) { const k = d.toLocaleDateString('en-CA'); if (days.has(k)) n++; else if (i > 0 && d.getDay() !== 0) break; d.setDate(d.getDate() - 1) }

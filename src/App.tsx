@@ -3,7 +3,7 @@ import { AnimatePresence, MotionConfig, motion, animate } from 'motion/react'
 import { IMG, RULES, JUAN, JUAN_PROFILE, GROUPS, build, groupOf, type Ex, type Profile, type Session } from './data'
 import { alts as altsFor, buildFor, show, toLbs, ytUrl } from './more'
 import { Body } from './Body'
-import { get, maxReps, reset, set, streak, today, useStore, type SetLog } from './store'
+import { get, maxReps, monday, reset, set, streak, today, useStore, type SetLog } from './store'
 import { BADGES, league, level, missionsFor, type Day } from './game'
 import { connect, finishLogin, nextT, pause, play, prevT, redirectUri, setClientId, unlink, useSpotify, type Res } from './spotify'
 import { STARTERS, answer } from './coach'
@@ -414,7 +414,7 @@ function Workout({ close, custom }: { close: () => void; custom?: Session }) {
 /* ---------- Retos ---------- */
 function Challenges() {
   const s = useStore(); const lv = level(s.xp)
-  const wkStart = new Date(); wkStart.setDate(wkStart.getDate() - ((wkStart.getDay() + 6) % 7))
+  const wkStart = monday()
   const myWeek = Object.entries(s.xpDay).filter(([d]) => d >= wkStart.toLocaleDateString('en-CA')).reduce((a, [, n]) => a + n, 0)
   const board = league(myWeek)
   return (
@@ -440,14 +440,14 @@ function Progress() {
   const s = useStore()
   const ids = Object.keys(s.log).filter(k => s.log[k].some(e => e.sets[0]?.w > 0))
   const names = Object.fromEntries(s.routine.sessions.flatMap(x => x.ex).map(e => [e.id, e.name]))
-  const week = Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - 6 + k); const key = d.toLocaleDateString('en-CA'); return { l: 'DLMMJVS'[d.getDay()], on: s.done.some(x => x.date === key) } })
+  const week = Array.from({ length: 7 }, (_, k) => { const d = monday(); d.setDate(d.getDate() + k); const key = d.toLocaleDateString('en-CA'); return { l: 'LMMJVSD'[k], on: s.done.some(x => x.date === key), now: key === today(), later: key > today() } })
   const sets = Object.values(s.log).flat().reduce((a, e) => a + e.sets.length, 0)
   return (
     <div className="grid gap-4">
       <h1 className="display text-5xl">Progreso</h1>
       <div className="grid grid-cols-3 gap-2">{[[s.done.length, 'sesiones'], [sets, 'series'], [streak(s.done), 'racha']].map(([a, b]) => <div key={b} className="rounded-2xl border border-line bg-card p-3"><p className="display text-3xl"><Count v={+a} /></p><p className="text-xs text-mut">{b}</p></div>)}</div>
       <div className="rounded-[28px] border border-line bg-card p-5"><p className="text-sm text-mut">Esta semana</p>
-        <div className="mt-3 flex justify-between">{week.map((d, k) => <div key={k} className="grid justify-items-center gap-2"><motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring, delay: k * .05 }} className={`grid h-10 w-10 place-items-center rounded-full ${d.on ? 'bg-ember text-ink-900' : 'bg-raise text-mut'}`}>{d.on ? <Ico d={I.check} s={18} /> : ''}</motion.div><span className="text-xs text-mut">{d.l}</span></div>)}</div></div>
+        <div className="mt-3 flex justify-between">{week.map((d, k) => <div key={k} className="grid justify-items-center gap-2"><motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring, delay: k * .05 }} className={`grid h-10 w-10 place-items-center rounded-full ${d.on ? 'bg-ember text-ink-900' : d.later ? 'border border-dashed border-line' : 'bg-raise text-mut'} ${d.now ? 'ring-2 ring-mint ring-offset-2 ring-offset-card' : ''}`}>{d.on ? <Ico d={I.check} s={18} /> : ''}</motion.div><span className={`text-xs ${d.now ? 'font-semibold text-ink' : 'text-mut'}`}>{d.l}</span></div>)}</div></div>
       <p className="display text-xl">Tus pesos</p>
       {ids.length ? <div className="grid gap-2">{ids.map(id => { const L = s.log[id], w = L.map(e => e.sets[0].w), mx = Math.max(...w), first = w[0], last = w[w.length - 1]
         return <div key={id} className="flex items-center gap-4 rounded-2xl border border-line bg-card p-4"><div className="flex-1"><p className="font-medium">{names[id] ?? id}</p><p className="text-sm text-mut">{show(last, s.show)} {s.show ?? 'lb'}{last > first && <span className="text-ember"> · +{+(show(last, s.show) - show(first, s.show)).toFixed(1)} {s.show ?? 'lb'}</span>}</p></div>
