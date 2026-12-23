@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion, animate } from 'motion/react'
 import { IMG, RULES, JUAN, JUAN_PROFILE, GROUPS, build, groupOf, type Ex, type Profile, type Session } from './data'
 import { alts as altsFor, buildFor, show, toLbs, ytUrl } from './more'
+import { copy } from './copy'
 import { Body } from './Body'
 import { get, maxReps, monday, reset, set, streak, today, useStore, type SetLog } from './store'
 import { BADGES, league, level, missionsFor, type Day } from './game'
@@ -76,7 +77,7 @@ function Setup() {
   const [p, setP] = useState<Profile>({ ...JUAN_PROFILE, name: '', goal: 'musculo', days: 4, minutes: 60, skip: [], focus: [] })
   if (step < 0) return (
     <div className="relative flex min-h-dvh flex-col gap-3 overflow-hidden p-6 pb-10">
-      <motion.div animate={{ scale: [1, 1.15, 1], opacity: [.5, .8, .5] }} transition={{ repeat: 0, duration: 5 }} className="absolute -right-24 top-10 h-80 w-80 rounded-full bg-mint/30 blur-3xl" />
+      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden><motion.div animate={{ scale: [1, 1.15, 1], opacity: [.5, .8, .5] }} transition={{ repeat: 0, duration: 5 }} className="absolute -right-24 top-10 h-80 w-80 rounded-full bg-mint/30 blur-3xl" /></div>
       <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="relative mb-auto pt-20">
         <motion.div initial={{ rotate: -20, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ ...spring, delay: .15 }} className="grid h-16 w-16 place-items-center rounded-3xl bg-ember text-ink-900"><Ico d={I.bolt} s={30} /></motion.div>
         <h1 className="display mt-8 text-7xl">Rep</h1>
@@ -306,7 +307,7 @@ function Music({ open, close }: { open: boolean; close: () => void }) {
         <p className="text-sm text-mut">Pones tu música en Spotify como siempre y desde aquí la pausas o la cambias sin salir de la sesión. Se conecta una sola vez:</p>
         <ol className="mt-3 grid gap-2 text-sm">
           <li className="flex gap-2"><b className="text-ember">1.</b><span className="min-w-0">Entra a <a className="text-[#1ed760] underline" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">developer.spotify.com/dashboard</a> con tu cuenta y crea una app (es gratis). En API marca Web API.</span></li>
-          <li className="flex gap-2"><b className="text-ember">2.</b><span className="min-w-0">En Redirect URI pega esto: <button onClick={() => { navigator.clipboard?.writeText(uri); setCopied(true) }} className="mt-1 block w-full break-all rounded-lg bg-ink-900 px-2 py-1.5 text-left font-mono text-xs text-ink">{uri} <span className="text-ember">{copied ? '· copiado' : '· copiar'}</span></button></span></li>
+          <li className="flex gap-2"><b className="text-ember">2.</b><span className="min-w-0">En Redirect URI pega esto: <button onClick={() => { copy(uri).then(setCopied) }} className="mt-1 block w-full break-all rounded-lg bg-ink-900 px-2 py-1.5 text-left font-mono text-xs text-ink">{uri} <span className="text-ember">{copied ? '· copiado' : '· copiar'}</span></button></span></li>
           <li className="flex gap-2"><b className="text-ember">3.</b><span>Copia el Client ID de la app y pégalo aquí:</span></li></ol>
         <div className="mt-2 flex gap-2"><input value={cid || sp.cid} onChange={e => setCid(e.target.value)} placeholder="Client ID" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-ink-900 px-3 font-mono text-sm outline-none focus:border-ember" />
           <button onClick={() => { const v = (cid || sp.cid).trim(); if (/^[0-9a-f]{32}$/i.test(v)) { setClientId(v); connect() } else sp.setMsg('El Client ID tiene 32 letras y números. Cópialo otra vez de tu app de Spotify.') }} className="h-11 rounded-xl bg-[#1ed760] px-4 font-semibold text-black">Conectar</button></div>
@@ -475,7 +476,7 @@ function Me() {
         <div className="grid grid-cols-4 gap-2">{AVATARS.map(([id, l]) => <button key={id} onClick={() => { set(() => ({ avatar: id })); setPick(false) }} aria-pressed={(s.avatar ?? 'a-pesas') === id} className={`grid justify-items-center gap-1 rounded-2xl p-2 ${(s.avatar ?? 'a-pesas') === id ? 'hero-soft ring-2 ring-ember' : 'bg-raise'}`}><img src={'/img/' + id + '.webp'} alt="" width={56} height={56} className="trophy h-14 w-14" /><span className="text-[11px] text-mut">{l}</span></button>)}</div></Sheet>
       <Sheet open={json} close={() => { setJson(false); setMsg('') }} title="Tu perfil en JSON">
         <pre className="max-h-48 overflow-auto rounded-2xl bg-ink-900 p-3 text-xs text-mut">{out}</pre>
-        <Btn kind="soft" className="mt-2 w-full" onClick={() => { navigator.clipboard?.writeText(out); setMsg('Copiado.') }}><span className="flex items-center justify-center gap-2"><Ico d={I.copy} s={18} />Copiar</span></Btn>
+        <Btn kind="soft" className="mt-2 w-full" onClick={() => { copy(out).then(ok => setMsg(ok ? 'Copiado.' : 'El navegador no dejó copiar. Selecciona el texto y cópialo.')) }}><span className="flex items-center justify-center gap-2"><Ico d={I.copy} s={18} />Copiar</span></Btn>
         <label className="mt-4 block text-sm text-mut" htmlFor="pj">Pega un perfil para cargarlo</label>
         <textarea id="pj" value={txt} onChange={e => setTxt(e.target.value)} rows={4} placeholder='{"perfil": {"name": "Ana", "days": 4, "minutes": 60, "goal": "musculo"}}' className="mt-2 w-full rounded-2xl border border-line bg-ink-900 p-3 text-sm outline-none focus:border-ember" />
         <Btn className="mt-2 w-full" onClick={load}>Cargar perfil</Btn>{msg && <p className="mt-2 text-sm text-ember" role="status">{msg}</p>}</Sheet>
