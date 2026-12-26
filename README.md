@@ -6,7 +6,7 @@ Tu gimnasio como un juego. Rep es una PWA que te lleva serie por serie en tu rut
 **Caso de estudio:** behance.net/juanjoseholguin
 
 ## Qué hace
-- Rutina por sesiones con calentamiento al inicio, temporizador de descanso y de planchas (cuenta los dos lados en los ejercicios "por lado").
+- Rutina por sesiones con calentamiento corto al inicio y estiramiento opcional aparte, temporizador de descanso y de planchas (cuenta los dos lados en los ejercicios "por lado").
 - Alternativas reales por ejercicio, "máquina ocupada: hacerlo al final" y cambio de músculo tocando un cuerpo.
 - Pesos en kg o lb, editables escribiendo; la serie editada se copia a las siguientes.
 - Retoma la sesión si sales de la app.

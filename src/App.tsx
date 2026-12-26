@@ -146,7 +146,7 @@ function CoachCard() {
     <span className="flex-1"><b className="block">Pregúntale al coach</b><span className="text-sm text-mut">Qué te toca, cuándo subir peso, dudas de espalda</span></span><span className="rotate-180 text-ember"><Ico d={I.back} s={18} /></span></motion.button>
     <Coach open={open} close={() => setOpen(false)} /></>
 }
-function Today({ start }: { start: (c?: Session) => void }) {
+function Today({ start, stretch }: { start: (c?: Session) => void; stretch: () => void }) {
   const s = useStore(); const N = s.routine.sessions.length; const ses = s.routine.sessions[s.next % N]
   const [menu, setMenu] = useState(false); const [pickSes, setPickSes] = useState(false); const [rules, setRules] = useState(false); const [body, setBody] = useState(false); const [mus, setMus] = useState<string[]>([])
   const doneToday = s.done.some(d => d.date === today()); const ms = missionsFor(); const got = s.missions[today()] ?? []
@@ -166,6 +166,7 @@ function Today({ start }: { start: (c?: Session) => void }) {
           <Thumb ex={e} /><div className="flex-1"><p className="font-medium leading-tight">{e.name}</p><p className="text-sm text-mut">{e.sets} × {e.reps}{s.weights[e.id] ? ` · ${show(s.weights[e.id], s.show)} ${s.show ?? 'lb'}` : ''}</p></div></motion.li>)}</ul>
       </motion.section>
       <motion.button whileTap={{ scale: .97 }} onClick={() => setBody(true)} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-left"><span className="grid h-10 w-10 place-items-center rounded-xl bg-ember/15 text-ember"><Ico d={I.body} /></span><span className="flex-1"><b className="block">Entrenar otro músculo</b><span className="text-sm text-mut">Toca en el cuerpo lo que quieres trabajar hoy</span></span></motion.button>
+      <motion.button whileTap={{ scale: .97 }} onClick={stretch} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-left"><span className="grid h-10 w-10 place-items-center rounded-xl bg-mint/15 text-mint"><Ico d={I.clock} /></span><span className="flex-1"><b className="block">Estiramiento <span className="font-normal text-mut">· opcional</span></b><span className="text-sm text-mut">5 min para soltar espalda, pecho y hombros. No cuenta como sesión.</span></span></motion.button>
       <section className="rounded-[28px] border border-line bg-card p-5"><p className="display text-lg">Misiones de hoy</p>
         <ul className="mt-3 grid gap-2">{ms.map(m => { const ok = got.includes(m.id); return <li key={m.id} className={`flex items-center gap-3 rounded-2xl p-3 ${ok ? 'bg-ember/10' : 'bg-raise'}`}>
           <motion.span animate={ok ? { scale: [1, 1.3, 1] } : {}} className={`grid h-8 w-8 place-items-center rounded-full ${ok ? 'bg-ember text-ink-900' : 'border border-line text-mut'}`}>{ok ? <Ico d={I.check} s={16} /> : <Ico d={I.bolt} s={14} />}</motion.span>
@@ -228,14 +229,35 @@ const WARM: Record<string, Ex> = {
   espalda: wx('Estiramiento dinámico de espalda', '30 s', 'Lleva los brazos al frente y atrás, sin forzar la espalda.', 'Dynamic_Back_Stretch/0.jpg', 'De pie'),
   brazos: wx('Círculos de codo', '30 s', 'Codos pegados, gira los antebrazos despacio.', 'Elbow_Circles/0.jpg', 'De pie'),
 }
-const withWarm = (list: Ex[]): WEx[] => {
+/* Estiramiento opcional, fuera de la rutina: los del músculo del día primero. */
+const stretchFor = (list: Ex[]): Ex[] => {
   const gs = new Set(list.map(x => groupOf(x.name)).map(g => g === 'biceps' || g === 'triceps' ? 'brazos' : g))
+  const per = [...(['pecho', 'hombro', 'espalda', 'brazos'] as const)].sort((a, b) => +gs.has(b) - +gs.has(a)).map(g => WARM[g])
+  return [wx('Gato-camello', '45 s', 'En cuatro apoyos, redondea y arquea la espalda despacio. Suelta la espalda media.', 'Cat_Stretch/0.jpg'),
+    wx('Separación con banda', '30 s', 'Brazos al frente, abre la banda apretando las escápulas. Activa la espalda alta.', 'Band_Pull_Apart/0.jpg', 'Banda'), ...per]
+}
+function Stretch({ list, close }: { list: Ex[]; close: () => void }) {
+  const [i, setI] = useState(0); const e = list[i], last = i === list.length - 1
+  const next = () => { localStorage.removeItem(HOLD); if (last) close(); else setI(i + 1) }
+  return <div className="flex min-h-dvh flex-col p-5 pb-8">
+    <div className="flex items-center gap-3"><button aria-label="Cerrar estiramiento" onClick={() => { localStorage.removeItem(HOLD); close() }} className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-raise"><Ico d={I.x} /></button>
+      <div className="flex h-2 flex-1 gap-1">{list.map((x, k) => <div key={x.id} className={`flex-1 rounded-full ${k <= i ? 'bg-mint' : 'bg-raise'}`} />)}</div>
+      <span className="text-sm tabular-nums text-mut">{i + 1}/{list.length}</span></div>
+    <AnimatePresence mode="wait" initial={false}><motion.div key={e.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: .2, ease: 'easeOut' }} className="mt-5 flex-1">
+      <div className="relative"><Demo ex={e} /><span className="glass absolute left-3 top-3 rounded-full px-3 py-2 text-xs text-mint">Estiramiento opcional</span>
+        <a href={ytUrl(e.name)} target="_blank" rel="noopener noreferrer" className="glass absolute bottom-3 right-3 flex items-center gap-2 rounded-full px-3 py-2 text-sm"><Ico d={I.play} s={14} />Ver video</a></div>
+      <p className="mt-4 text-sm text-mut">{e.place}</p><h1 className="display text-3xl">{e.name}</h1>
+      <p className="mt-3 rounded-2xl border-l-4 border-mint bg-mint/5 px-4 py-3 text-[15px]">{e.cue}</p>
+      <div className="mt-4 rounded-3xl bg-card p-5"><Hold key={e.id} id={'stretch#' + e.id} secs={secsOf(e.reps)} sides={/por lado|cada lado/i.test(e.reps) ? 2 : 1} n={1} done={0} onSet={next} /></div>
+    </motion.div></AnimatePresence>
+    <div className="mt-6 flex gap-3">{i > 0 && <Btn kind="soft" label="Anterior" onClick={() => setI(i - 1)}><Ico d={I.back} /></Btn>}
+      <Btn kind="soft" className="flex-1" onClick={next}>{last ? 'Terminar' : 'Siguiente'}</Btn></div>
+  </div>
+}
+const withWarm = (list: Ex[]): WEx[] => {
   const first = list.find(x => maxReps(x.reps) && !/Caminadora/.test(x.name))
   const w: Ex[] = [
     wx('Caminadora suave', '5 min', 'Paso rápido sin inclinación, para subir la temperatura.', 'Walking_Treadmill/0.jpg', 'Cardio'),
-    wx('Gato-camello', '45 s', 'En cuatro apoyos, redondea y arquea la espalda despacio. Suelta la espalda media.', 'Cat_Stretch/0.jpg'),
-    wx('Separación con banda', '30 s', 'Brazos al frente, abre la banda apretando las escápulas. Activa la espalda alta.', 'Band_Pull_Apart/0.jpg', 'Banda'),
-    ...(['pecho', 'hombro', 'espalda', 'brazos'] as const).filter(g => gs.has(g)).map(g => WARM[g]),
     ...(first ? [{ ...first, id: 'aprox-' + first.id, name: 'Aproximación: ' + first.name, sets: 1, reps: '12', rest: 45, cue: 'Una serie con la mitad del peso que vas a usar, sin llegar al fallo.' }] : []),
   ]
   return [...w.map((x, k) => ({ ...x, k: 100 + k, warm: true })), ...list.map((x, k) => ({ ...x, k }))]
@@ -486,15 +508,16 @@ function Me() {
 
 export default function App() {
   useEffect(() => { finishLogin().then(r => { if (r) { sessionStorage.setItem('rep:sp-open', '1'); if (r !== 'ok') sessionStorage.setItem('rep:sp-msg', r); window.dispatchEvent(new Event('rep:sp')) } }) }, [])
-  const s = useStore(); const [tab, setTab] = useState<'hoy' | 'retos' | 'progreso' | 'perfil'>('hoy'); const [live, setLive] = useState<false | { c?: Session }>(() => { try { const d = JSON.parse(localStorage.getItem('rep:live') || 'null'); return d ? { c: d.custom ?? undefined } : false } catch { return false } })
+  const s = useStore(); const [tab, setTab] = useState<'hoy' | 'retos' | 'progreso' | 'perfil'>('hoy'); const [live, setLive] = useState<false | { c?: Session }>(() => { try { const d = JSON.parse(localStorage.getItem('rep:live') || 'null'); return d ? { c: d.custom ?? undefined } : false } catch { return false } }); const [stretch, setStretch] = useState(false)
   const shell = (c: ReactNode) => <MotionConfig reducedMotion="user"><XpFloat /><Rewards />{c}</MotionConfig>
   if (!s.ready) return <MotionConfig reducedMotion="user"><div className="mx-auto max-w-md"><Setup /></div></MotionConfig>
   if (live) return shell(<div className="mx-auto max-w-md"><Workout custom={live.c} close={() => setLive(false)} /></div>)
+  if (stretch) { const N = s.routine.sessions.length; return shell(<div className="mx-auto max-w-md"><Stretch list={stretchFor(s.routine.sessions[s.next % N].ex)} close={() => setStretch(false)} /></div>) }
   const tabs = [['hoy', 'Hoy', I.home], ['retos', 'Retos', I.trophy], ['progreso', 'Progreso', I.chart], ['perfil', 'Perfil', I.user]] as const
   return shell(
     <div className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-[max(24px,env(safe-area-inset-top))]">
       <AnimatePresence mode="wait"><motion.main key={tab} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .22 }}>
-        {tab === 'hoy' ? <Today start={c => setLive({ c })} /> : tab === 'retos' ? <Challenges /> : tab === 'progreso' ? <Progress /> : <Me />}</motion.main></AnimatePresence>
+        {tab === 'hoy' ? <Today start={c => setLive({ c })} stretch={() => setStretch(true)} /> : tab === 'retos' ? <Challenges /> : tab === 'progreso' ? <Progress /> : <Me />}</motion.main></AnimatePresence>
       <nav className="glass fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-4 rounded-[26px] border border-line px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2">
         {tabs.map(([k, l, d]) => <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? 'page' : undefined} className={`relative grid justify-items-center gap-1 rounded-2xl py-2 text-xs ${tab === k ? 'text-ink-900' : 'text-mut'}`}>
           {tab === k && <motion.span layoutId="pill" transition={spring} className="absolute inset-0 rounded-2xl bg-ember" />}<span className="relative"><Ico d={d} /></span><span className="relative font-medium">{l}</span></button>)}
