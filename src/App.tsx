@@ -336,7 +336,7 @@ function Music({ open, close }: { open: boolean; close: () => void }) {
         <p role="status" className="mt-3 min-h-5 text-center text-xs text-mut">{sp.msg}</p>
         <div className="mt-1 flex justify-between text-xs"><a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" className="text-[#1ed760]">Abrir Spotify</a><button onClick={unlink} className="text-mut underline-offset-4 hover:underline">Desconectar</button></div>
       </> : <>
-        <p className="text-sm text-mut">Pones tu música en Spotify como siempre y desde aquí la pausas o la cambias sin salir de la sesión. Se conecta una sola vez:</p>
+        <p className="text-sm text-mut">Pones tu música en Spotify como siempre y desde aquí la pausas o la cambias sin salir de Rep. Se conecta una sola vez:</p>
         <ol className="mt-3 grid gap-2 text-sm">
           <li className="flex gap-2"><b className="text-ember">1.</b><span className="min-w-0">Entra a <a className="text-[#1ed760] underline" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">developer.spotify.com/dashboard</a> con tu cuenta y crea una app (es gratis). En API marca Web API.</span></li>
           <li className="flex gap-2"><b className="text-ember">2.</b><span className="min-w-0">En Redirect URI pega esto: <button onClick={() => { copy(uri).then(setCopied) }} className="mt-1 block w-full break-all rounded-lg bg-ink-900 px-2 py-1.5 text-left font-mono text-xs text-ink">{uri} <span className="text-ember">{copied ? '· copiado' : '· copiar'}</span></button></span></li>
