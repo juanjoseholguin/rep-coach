@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AnimatePresence, MotionConfig, motion, animate } from 'motion/react'
+import { createPortal } from 'react-dom'
+import { AnimatePresence, MotionConfig, motion, animate, useDragControls } from 'motion/react'
 import { IMG, RULES, JUAN, JUAN_PROFILE, GROUPS, build, groupOf, type Ex, type Profile, type Session } from './data'
 import { alts as altsFor, buildFor, show, toLbs, ytUrl } from './more'
 import { copy } from './copy'
@@ -31,11 +32,20 @@ function Demo({ ex }: { ex: Ex }) {
     {bad === 0 && <img src={b} alt="" decoding="async" onError={() => setBad(1)} className="demo-b absolute inset-0 h-full w-full object-cover" />}
   </div>
 }
-const Sheet = ({ open, close, title, children }: { open: boolean; close: () => void; title: string; children: ReactNode }) => (
-  <AnimatePresence>{open && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm">
-    <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={spring} onClick={e => e.stopPropagation()} role="dialog" aria-label={title} className="mx-auto max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-t-[32px] border-t border-line bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))]">
-      <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" /><p className="mb-3 font-display text-xl">{title}</p>{children}</motion.div></motion.div>}</AnimatePresence>
-)
+/* Hoja inferior: va directo al body (para que no quede atrapada en la pantalla que se anima),
+   se cierra con la X, tocando afuera o arrastrando la rayita hacia abajo. */
+function Sheet({ open, close, title, children }: { open: boolean; close: () => void; title: string; children: ReactNode }) {
+  const drag = useDragControls()
+  useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [open, close])
+  return createPortal(<AnimatePresence>{open && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm">
+    <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={spring} drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 1 }} onDragEnd={(_, i) => { if (i.offset.y > 90 || i.velocity.y > 500) close() }}
+      onClick={e => e.stopPropagation()} role="dialog" aria-label={title} className="mx-auto flex max-h-[85dvh] w-full max-w-md flex-col rounded-t-[32px] border-t border-line bg-card pb-[max(20px,env(safe-area-inset-bottom))]">
+      <div onPointerDown={e => drag.start(e)} className="flex-none cursor-grab touch-none px-5 pt-3 active:cursor-grabbing">
+        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" />
+        <div className="mb-3 flex items-center justify-between gap-3"><p className="font-display text-xl">{title}</p>
+          <button aria-label="Cerrar" onClick={close} className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-raise"><Ico d={I.x} s={18} /></button></div></div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5">{children}</div></motion.div></motion.div>}</AnimatePresence>, document.body)
+}
 
 /* ---------- XP y premios ---------- */
 const xpBus = new Set<(n: number) => void>()
@@ -295,10 +305,10 @@ function useSpCtl(active: boolean) {
   const run = async (f: () => Promise<Res>, optimistic?: boolean) => { if (optimistic != null && sp.now) sp.setNow({ ...sp.now, on: optimistic }); const r = await f(); setMsg(r.ok ? '' : SP_WHY[r.why ?? 'net']); sp.refresh() }
   return { ...sp, msg, setMsg, run }
 }
-function MiniPlayer({ open }: { open: () => void }) {
+function MiniPlayer({ open, className = 'mt-3' }: { open: () => void; className?: string }) {
   const sp = useSpCtl(true); const n = sp.now
   if (!sp.linked || !n) return null
-  return <div className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-card p-2 pr-3">
+  return <div className={`${className} flex items-center gap-3 rounded-2xl border border-line bg-card p-2 pr-3`}>
     <button onClick={open} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label="Abrir control de música">{n.art ? <img src={n.art} alt="" width={40} height={40} className="h-10 w-10 flex-none rounded-lg" /> : <span className="grid h-10 w-10 flex-none place-items-center rounded-lg bg-raise"><Ico d={I.music} s={18} /></span>}
       <span className="min-w-0"><b className="block truncate text-sm">{n.title}</b><span className="block truncate text-xs text-mut">{n.artist}</span></span></button>
     {n.on && <Eq />}
@@ -311,7 +321,7 @@ function Music({ open, close }: { open: boolean; close: () => void }) {
   useEffect(() => { if (open) setSeen(true) }, [open])
   if (!seen) return null
   const n = sp.now, uri = redirectUri()
-  return <div inert={!open} className={'fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md p-3 transition-transform duration-300 ease-out ' + (open ? 'translate-y-0' : 'pointer-events-none translate-y-[110%]')}>
+  return createPortal(<div inert={!open} className={'fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md p-3 transition-transform duration-300 ease-out ' + (open ? 'translate-y-0' : 'pointer-events-none translate-y-[110%]')}>
     <div className="glass max-h-[85dvh] overflow-y-auto overflow-x-hidden rounded-[28px] border border-line p-4 shadow-2xl">
       <div className="mb-3 flex items-center justify-between"><p className="display flex items-center gap-2 text-lg"><span className="text-[#1ed760]"><Ico d={I.music} s={20} /></span>Tu Spotify</p><button aria-label="Cerrar música" onClick={close} className="grid h-9 w-9 place-items-center rounded-xl bg-raise"><Ico d={I.x} s={18} /></button></div>
       {sp.linked ? <>
@@ -335,7 +345,7 @@ function Music({ open, close }: { open: boolean; close: () => void }) {
           <button onClick={() => { const v = (cid || sp.cid).trim(); if (/^[0-9a-f]{32}$/i.test(v)) { setClientId(v); connect() } else sp.setMsg('El Client ID tiene 32 letras y números. Cópialo otra vez de tu app de Spotify.') }} className="h-11 rounded-xl bg-[#1ed760] px-4 font-semibold text-black">Conectar</button></div>
         <p role="status" className="mt-2 text-xs text-mut">{sp.msg || 'Ver la canción funciona con cualquier cuenta. Pausar y cambiar canción necesita Spotify Premium.'}</p>
       </>}
-    </div></div>
+    </div></div>, document.body)
 }
 function Workout({ close, custom }: { close: () => void; custom?: Session }) {
   const s = useStore(); const plan = s.routine.sessions[s.next % s.routine.sessions.length]; const base = custom ?? plan; const u = s.show ?? 'lb'
@@ -509,6 +519,8 @@ function Me() {
 export default function App() {
   useEffect(() => { finishLogin().then(r => { if (r) { sessionStorage.setItem('rep:sp-open', '1'); if (r !== 'ok') sessionStorage.setItem('rep:sp-msg', r); window.dispatchEvent(new Event('rep:sp')) } }) }, [])
   const s = useStore(); const [tab, setTab] = useState<'hoy' | 'retos' | 'progreso' | 'perfil'>('hoy'); const [live, setLive] = useState<false | { c?: Session }>(() => { try { const d = JSON.parse(localStorage.getItem('rep:live') || 'null'); return d ? { c: d.custom ?? undefined } : false } catch { return false } }); const [stretch, setStretch] = useState(false)
+  const [music, setMusic] = useState(() => { if (localStorage.getItem('rep:live')) return false; const o = sessionStorage.getItem('rep:sp-open'); sessionStorage.removeItem('rep:sp-open'); return !!o })
+  useEffect(() => { const f = () => { if (!localStorage.getItem('rep:live')) { sessionStorage.removeItem('rep:sp-open'); setMusic(true) } }; addEventListener('rep:sp', f); return () => removeEventListener('rep:sp', f) }, [])
   const shell = (c: ReactNode) => <MotionConfig reducedMotion="user"><XpFloat /><Rewards />{c}</MotionConfig>
   if (!s.ready) return <MotionConfig reducedMotion="user"><div className="mx-auto max-w-md"><Setup /></div></MotionConfig>
   if (live) return shell(<div className="mx-auto max-w-md"><Workout custom={live.c} close={() => setLive(false)} /></div>)
@@ -516,12 +528,15 @@ export default function App() {
   const tabs = [['hoy', 'Hoy', I.home], ['retos', 'Retos', I.trophy], ['progreso', 'Progreso', I.chart], ['perfil', 'Perfil', I.user]] as const
   return shell(
     <div className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-[max(24px,env(safe-area-inset-top))]">
+      <MiniPlayer className="mb-4" open={() => setMusic(true)} />
       <AnimatePresence mode="wait"><motion.main key={tab} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .22 }}>
         {tab === 'hoy' ? <Today start={c => setLive({ c })} stretch={() => setStretch(true)} /> : tab === 'retos' ? <Challenges /> : tab === 'progreso' ? <Progress /> : <Me />}</motion.main></AnimatePresence>
-      <nav className="glass fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-4 rounded-[26px] border border-line px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2">
+      <nav className="glass fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-5 rounded-[26px] border border-line px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2">
         {tabs.map(([k, l, d]) => <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? 'page' : undefined} className={`relative grid justify-items-center gap-1 rounded-2xl py-2 text-xs ${tab === k ? 'text-ink-900' : 'text-mut'}`}>
           {tab === k && <motion.span layoutId="pill" transition={spring} className="absolute inset-0 rounded-2xl bg-ember" />}<span className="relative"><Ico d={d} /></span><span className="relative font-medium">{l}</span></button>)}
+        <button onClick={() => setMusic(true)} aria-label="Música" className="relative grid justify-items-center gap-1 rounded-2xl py-2 text-xs text-[#1ed760]"><Ico d={I.music} /><span className="font-medium">Música</span></button>
       </nav>
+      <Music open={music} close={() => setMusic(false)} />
     </div>
   )
 }
