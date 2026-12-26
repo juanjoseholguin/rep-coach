@@ -1,0 +1,25 @@
+# Mantiene despierta la base de datos de la liga (Supabase pausa los proyectos gratis tras 7 días sin uso).
+# Corre gratis en GitHub Actions cada 2 días, aparte del ping diario de Vercel.
+name: Supabase despierto
+on:
+  schedule:
+    - cron: '41 12 */2 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consulta liviana a la liga
+        run: |
+          WEEK=$(( ( $(date +%s) / 86400 + 3 ) / 7 ))
+          for i in 1 2 3; do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+              'https://fzoyikvhwvlxplbsogqz.supabase.co/rest/v1/rpc/league' \
+              -H 'apikey: sb_publishable_3cNO1r7ETkWurBViWHYuAA_uEDVbqH6' \
+              -H 'Content-Type: application/json' -d "{\"p_week\": $WEEK}")
+            echo "Intento $i: HTTP $CODE"
+            [ "$CODE" = "200" ] && exit 0
+            sleep 20
+          done
+          exit 1
