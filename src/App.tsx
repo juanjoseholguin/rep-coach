@@ -9,6 +9,7 @@ import { get, maxReps, monday, reset, set, streak, today, useStore, type SetLog 
 import { BADGES, league, level, missionsFor, type Day } from './game'
 import { connect, finishLogin, nextT, pause, play, prevT, redirectUri, setClientId, unlink, useSpotify, type Res } from './spotify'
 import { STARTERS, answer } from './coach'
+import { en, setLang, t } from './i18n'
 
 const spring = { type: 'spring', stiffness: 380, damping: 30 } as const
 const Ico = ({ d, s = 22 }: { d: string; s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -20,7 +21,7 @@ const Count = ({ v }: { v: number }) => { const r = useRef<HTMLSpanElement>(null
   useEffect(() => { const c = animate(prev.current, v, { duration: .8, ease: 'easeOut', onUpdate: x => { if (r.current) r.current.textContent = String(Math.round(x)) } }); prev.current = v; return () => c.stop() }, [v]); return <span ref={r} className="tabular-nums">{v}</span> }
 function Thumb({ ex, big }: { ex: Ex; big?: boolean }) {
   const [bad, setBad] = useState(false); const cls = big ? 'h-56 w-full rounded-[28px]' : 'h-14 w-14 rounded-2xl'
-  if (!ex.img || bad) return <div className={`${cls} grid flex-none place-items-center bg-raise font-display text-2xl text-ember`}>{ex.name[0]}</div>
+  if (!ex.img || bad) return <div className={`${cls} grid flex-none place-items-center bg-raise font-display text-2xl text-ember`}>{t(ex.name)[0]}</div>
   return <img src={IMG + ex.img} alt="" loading="lazy" decoding="async" width={56} height={56} onError={() => setBad(true)} className={`${cls} flex-none bg-white object-cover`} />
 }
 function Demo({ ex }: { ex: Ex }) {
@@ -69,6 +70,9 @@ function Rewards() {
       <p className="display text-4xl text-ember">{pop.t}</p><p className="text-mut">{pop.d}</p><Btn className="mt-2 w-full" onClick={() => setPop(null)}>Seguir</Btn></motion.div></motion.div>}</AnimatePresence>
 }
 
+/* Cambia el idioma y lo recuerda. */
+const Lang = ({ className = '' }: { className?: string }) => <div role="group" aria-label="Language / Idioma" className={`flex rounded-full bg-raise p-1 text-sm ${className}`}>
+  {([['en', 'English', en], ['es', 'Español', !en]] as const).map(([k, l, on]) => <button key={k} lang={k} aria-pressed={on} onClick={() => { if (!on) setLang(k) }} className={`min-h-10 flex-1 rounded-full px-4 font-medium ${on ? 'bg-ember text-ink-900' : 'text-mut'}`}>{l}</button>)}</div>
 /* ---------- Perfil inicial ---------- */
 type Step = { k: keyof Profile; t: string; sub?: string; kind: 'one' | 'many' | 'text' | 'body' | 'range'; o?: [string | number, string][] }
 const STEPS: Step[] = [
@@ -88,7 +92,8 @@ function Setup() {
   if (step < 0) return (
     <div className="relative flex min-h-dvh flex-col gap-3 overflow-hidden p-6 pb-10">
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden><motion.div animate={{ scale: [1, 1.15, 1], opacity: [.5, .8, .5] }} transition={{ repeat: 0, duration: 5 }} className="absolute -right-24 top-10 h-80 w-80 rounded-full bg-mint/30 blur-3xl" /></div>
-      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="relative mb-auto pt-20">
+      <Lang className="relative self-end" />
+      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="relative mb-auto pt-10">
         <motion.div initial={{ rotate: -20, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ ...spring, delay: .15 }} className="grid h-16 w-16 place-items-center rounded-3xl bg-ember text-ink-900"><Ico d={I.bolt} s={30} /></motion.div>
         <h1 className="display mt-8 text-7xl">Rep</h1>
         <p className="mt-4 max-w-xs text-lg text-mut">Tu gimnasio como un juego: misiones diarias, niveles, medallas y una rutina hecha a tu medida.</p>
@@ -143,7 +148,7 @@ function Coach({ open, close }: { open: boolean; close: () => void }) {
     <div className="grid max-h-[46dvh] gap-2 overflow-y-auto pr-1" aria-live="polite">{list.map((m, k) => <motion.div key={k} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }} className={`flex items-end gap-2 ${m.me ? 'justify-end' : ''}`}>
       {!m.me && <img src="/img/coach.webp" alt="" width={28} height={28} className="h-7 w-7 flex-none" />}
       <p className={`max-w-[82%] rounded-2xl px-3 py-2 text-[15px] ${m.me ? 'rounded-br-md bg-ember text-ink-900' : 'rounded-bl-md bg-raise'}`}>{m.t}</p></motion.div>)}<div ref={end} /></div>
-    <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">{STARTERS.map(q => <button key={q} onClick={() => ask(q)} className="flex-none rounded-full border border-line bg-raise px-3 py-2 text-sm">{q}</button>)}</div>
+    <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">{STARTERS.map(q => <button key={q} onClick={() => ask(t(q))} className="flex-none rounded-full border border-line bg-raise px-3 py-2 text-sm">{q}</button>)}</div>
     <form className="mt-2 flex gap-2" onSubmit={e => { e.preventDefault(); ask(txt) }}><input value={txt} onChange={e => setTxt(e.target.value)} placeholder="Escribe tu duda" aria-label="Tu pregunta para el coach" className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-ink-900 px-3 text-base outline-none focus:border-ember" />
       <button aria-label="Enviar" className="grid h-12 w-12 place-items-center rounded-xl bg-ember text-ink-900"><Ico d={I.up} /></button></form>
     <p className="mt-2 text-center text-[11px] text-mut">Responde con tu rutina y tus datos. No reemplaza a un entrenador ni a un médico.</p>
@@ -401,7 +406,7 @@ function Workout({ close, custom }: { close: () => void; custom?: Session }) {
   const wStep = u === 'kg' ? (e.inc >= 5 ? 2 : 1) : e.inc
   return (
     <div className="flex min-h-dvh flex-col p-5 pb-8">
-      <div className="flex items-center gap-3"><button aria-label="Salir" onClick={() => { if (!Object.values(logs).flat().some(r => r.ok) || window.confirm('¿Salir y borrar lo que llevas de esta sesión?')) quit() }} className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-raise"><Ico d={I.x} /></button>
+      <div className="flex items-center gap-3"><button aria-label="Salir" onClick={() => { if (!Object.values(logs).flat().some(r => r.ok) || window.confirm(t('¿Salir y borrar lo que llevas de esta sesión?'))) quit() }} className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-raise"><Ico d={I.x} /></button>
         <div className="flex h-2 flex-1 gap-1">{exs.map((x, k) => <div key={K(x)} className="flex-1 overflow-hidden rounded-full bg-raise"><motion.div className="h-full origin-left bg-gradient-to-r from-mint to-ember" initial={false} animate={{ scaleX: k < i ? 1 : k === i ? rows.filter(r => r.ok).length / rows.length : 0 }} transition={{ duration: .3, ease: 'easeOut' }} /></div>)}</div>
         <span className="text-sm tabular-nums text-mut">{i + 1}/{exs.length}</span>
         <button aria-label="Música" onClick={() => setMusic(true)} className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-raise text-[#1ed760]"><Ico d={I.music} /></button>
@@ -473,7 +478,7 @@ function Progress() {
   const s = useStore()
   const ids = Object.keys(s.log).filter(k => s.log[k].some(e => e.sets[0]?.w > 0))
   const names = Object.fromEntries(s.routine.sessions.flatMap(x => x.ex).map(e => [e.id, e.name]))
-  const week = Array.from({ length: 7 }, (_, k) => { const d = monday(); d.setDate(d.getDate() + k); const key = d.toLocaleDateString('en-CA'); return { l: 'LMMJVSD'[k], on: s.done.some(x => x.date === key), now: key === today(), later: key > today() } })
+  const week = Array.from({ length: 7 }, (_, k) => { const d = monday(); d.setDate(d.getDate() + k); const key = d.toLocaleDateString('en-CA'); return { l: (en ? 'MTWTFSS' : 'LMMJVSD')[k], on: s.done.some(x => x.date === key), now: key === today(), later: key > today() } })
   const sets = Object.values(s.log).flat().reduce((a, e) => a + e.sets.length, 0)
   return (
     <div className="grid gap-4">
@@ -500,10 +505,11 @@ function Me() {
     <div className="grid gap-4">
       <div className="flex items-center gap-4"><button aria-label="Cambiar tu muñequito" onClick={() => setPick(true)} className="relative"><Avatar size={80} /><span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full bg-ember text-ink-900"><Ico d={I.swap} s={14} /></span></button><div><h1 className="display text-3xl">{p.name || 'Tu perfil'}</h1><p className="text-mut">{level(s.xp).name} · {s.routine.name}</p></div></div>
       <div className="grid grid-cols-2 gap-2">{[['Objetivo', { grasa: 'Bajar grasa', musculo: 'Músculo', fuerza: 'Fuerza' }[p.goal]], ['Días', `${p.days} por semana`], ['Sesión', `${p.minutes} min`], ['Peso', p.weight ? `${p.weight} kg` : '—'], ['Estatura', p.height ? `${p.height} cm` : '—'], ['IMC', imc ?? '—'], ['Prioridad', p.focus.map(f => GROUPS[f]).join(', ') || '—'], ['No entrena', p.skip.map(f => GROUPS[f]).join(', ') || '—']].map(([a, b]) => <div key={a} className="rounded-2xl border border-line bg-card p-3"><p className="text-xs text-mut">{a}</p><p className="font-medium">{b}</p></div>)}</div>
+      <Lang />
       <Btn kind="soft" onClick={() => set(() => ({ ready: false }))}>Editar perfil y rehacer rutina</Btn>
       <Btn kind="soft" onClick={() => set(() => ({ show: s.show === 'kg' ? 'lb' : 'kg' }))}>Pesos en {s.show ?? 'lb'} · cambiar a {s.show === 'kg' ? 'lb' : 'kg'}</Btn>
       <Btn kind="soft" onClick={() => setJson(true)}>Ver o cargar perfil en JSON</Btn>
-      <Btn kind="ghost" onClick={() => { if (window.confirm('¿Borrar tu historial, XP y medallas?')) reset() }}>Borrar mis datos</Btn>
+      <Btn kind="ghost" onClick={() => { if (window.confirm(t('¿Borrar tu historial, XP y medallas?'))) reset() }}>Borrar mis datos</Btn>
       <Sheet open={pick} close={() => setPick(false)} title="Elige tu muñequito">
         <div className="grid grid-cols-4 gap-2">{AVATARS.map(([id, l]) => <button key={id} onClick={() => { set(() => ({ avatar: id })); setPick(false) }} aria-pressed={(s.avatar ?? 'a-pesas') === id} className={`grid justify-items-center gap-1 rounded-2xl p-2 ${(s.avatar ?? 'a-pesas') === id ? 'hero-soft ring-2 ring-ember' : 'bg-raise'}`}><img src={'/img/' + id + '.webp'} alt="" width={56} height={56} className="trophy h-14 w-14" /><span className="text-[11px] text-mut">{l}</span></button>)}</div></Sheet>
       <Sheet open={json} close={() => { setJson(false); setMsg('') }} title="Tu perfil en JSON">
@@ -532,7 +538,7 @@ export default function App() {
       <AnimatePresence mode="wait"><motion.main key={tab} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .22 }}>
         {tab === 'hoy' ? <Today start={c => setLive({ c })} stretch={() => setStretch(true)} /> : tab === 'retos' ? <Challenges /> : tab === 'progreso' ? <Progress /> : <Me />}</motion.main></AnimatePresence>
       <nav className="glass fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-5 rounded-[26px] border border-line px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2">
-        {tabs.map(([k, l, d]) => <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? 'page' : undefined} className={`relative grid justify-items-center gap-1 rounded-2xl py-2 text-xs ${tab === k ? 'text-ink-900' : 'text-mut'}`}>
+        {tabs.map(([k, l, d]) => <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? 'page' : undefined} className={`relative grid justify-items-center gap-1 rounded-2xl py-2 ${en ? 'text-[11px]' : 'text-xs'} ${tab === k ? 'text-ink-900' : 'text-mut'}`}>
           {tab === k && <motion.span layoutId="pill" transition={spring} className="absolute inset-0 rounded-2xl bg-ember" />}<span className="relative"><Ico d={d} /></span><span className="relative font-medium">{l}</span></button>)}
         <button onClick={() => setMusic(true)} aria-label="Música" className="relative grid justify-items-center gap-1 rounded-2xl py-2 text-xs text-[#1ed760]"><Ico d={I.music} /><span className="font-medium">Música</span></button>
       </nav>

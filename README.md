@@ -1,29 +1,33 @@
 # Rep
 
-Tu gimnasio como un juego. Rep es una PWA que te lleva serie por serie en tu rutina, te avisa cuándo subir el peso y premia la constancia con XP, niveles, misiones y medallas.
+Your gym as a game. Rep is a PWA that takes you through your routine set by set, tells you when to add weight, and rewards showing up with XP, levels, missions and medals.
 
 **Demo:** https://rep-coach-eight.vercel.app
-**Caso de estudio:** behance.net/juanjoseholguin
+**Case study:** https://www.behance.net/gallery/260083259
 
-## Qué hace
-- Rutina por sesiones con calentamiento corto al inicio y estiramiento opcional aparte, temporizador de descanso y de planchas (cuenta los dos lados en los ejercicios "por lado").
-- Alternativas reales por ejercicio, "máquina ocupada: hacerlo al final" y cambio de músculo tocando un cuerpo.
-- Pesos en kg o lb, editables escribiendo; la serie editada se copia a las siguientes.
-- Retoma la sesión si sales de la app.
-- Control de tu Spotify (Web API con PKCE, sin servidor).
-- Coach Rep: asistente que responde con tu rutina y tus datos, sin IA de pago.
-- Medallas 3D y muñequito de perfil haciendo deporte.
+The interface is in English, or in Spanish if your browser is. You can switch it on the first screen and in Profile, and your choice is remembered.
+
+## What it does
+- Sessions with a short warm-up, optional stretching kept apart, a rest timer, and a hold timer that counts both sides on "per side" exercises.
+- Real alternatives for every exercise, "Machine taken: do it at the end", and a body map to switch muscle.
+- Weights in kg or lb that you can type in. An edited set is copied to the ones after it.
+- Picks up the session where you left it if you close the app.
+- Controls your Spotify (Web API with PKCE, no server).
+- Coach Rep, an assistant that answers from your own routine and data with written rules, not a paid AI.
+- 3D medals and a profile avatar that plays a sport.
 
 ## Stack
-Vite · React 19 · TypeScript · Tailwind CSS v4 · Motion. Desplegado en Vercel.
+Vite, React 19, TypeScript, Tailwind CSS v4 and Motion. Deployed on Vercel.
 
-## Correr en local
+The routine and the saved data stay in Spanish. A small JSX runtime (`src/jsx`) translates the text as it is drawn, using the dictionary in `src/i18n.ts`, so changing the language never touches your history.
+
+## Run it locally
 ```bash
 npm install
 npm run dev
 ```
 
-## Créditos
-Ilustraciones 3D: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) de Microsoft (licencia MIT). Imágenes de ejercicios: [free-exercise-db](https://github.com/yuhonas/free-exercise-db).
+## Credits
+3D illustrations: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT license). Exercise images: [free-exercise-db](https://github.com/yuhonas/free-exercise-db).
 
-Diseño y front-end por Juan José Holguín · Cali, 2026
+Design and front end by Juan José Holguín, Cali, 2026

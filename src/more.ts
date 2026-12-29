@@ -1,3 +1,4 @@
+import { en, t } from './i18n'
 import { LIB, GROUPS, groupOf, type Ex, type Profile, type Session } from './data'
 
 /* Más ejercicios de gimnasio por músculo, para que las alternativas sean distintas de verdad.
@@ -87,7 +88,7 @@ export const buildFor = (groups: string[], p: Profile, skipNames: string[] = [])
   const name = groups.map(g => GROUPS[g]).join(' y ')
   return { id: 'custom', name, focus: name, ex: picked.map(toEx) }
 }
-export const ytUrl = (name: string) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' técnica gimnasio')
+export const ytUrl = (name: string) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(t(name) + (en ? ' proper form' : ' técnica gimnasio'))
 
 /* Pesos: se guardan siempre en lb; se muestran en la unidad que elijas. */
 export const KG = 2.20462
