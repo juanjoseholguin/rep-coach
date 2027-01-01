@@ -30,4 +30,4 @@ npm run dev
 ## Credits
 3D illustrations: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT license). Exercise images: [free-exercise-db](https://github.com/yuhonas/free-exercise-db).
 
-Design and front end by Juan José Holguín, Cali, 2026
+Design and front end by Juan José Holguín, Cali
