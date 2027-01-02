@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, MotionConfig, motion, animate, useDragControls } from 'motion/react'
-import { IMG, RULES, JUAN, JUAN_PROFILE, GROUPS, build, groupOf, type Ex, type Profile, type Session } from './data'
-import { alts as altsFor, buildFor, show, toLbs, ytUrl } from './more'
+import { IMG, RULES, JUAN, JUAN_PROFILE, GROUPS, LIB, build, groupOf, type Ex, type Profile, type Session } from './data'
+import { KG, alts as altsFor, buildFor, show, toLbs, ytUrl } from './more'
 import { copy } from './copy'
 import { Body } from './Body'
 import { get, maxReps, monday, reset, set, streak, today, useStore, type SetLog } from './store'
@@ -522,25 +522,127 @@ function Me() {
   )
 }
 
+/* ---------- Guía: cuerpo 3D, semana y calorías ---------- */
+const Body3D = lazy(() => import('./Body3D'))
+const GEAR = [['g', 'Gimnasio'], ['d', 'Mancuernas'], ['c', 'En casa']] as const
+const ABOUT: Record<string, string> = { pecho: 'Pectoral mayor y menor. Empujar hacia el frente.', espalda: 'Dorsales, trapecio y lumbares. Jalar y remar.', hombro: 'Deltoides frontal, lateral y posterior.', biceps: 'Bíceps y braquial. Doblar el codo.', triceps: 'Las tres cabezas del tríceps. Estirar el codo.', core: 'Recto abdominal y oblicuos. Protege la espalda.', pierna: 'Glúteos, cuádriceps, isquios y pantorrillas.' }
+function Seg<T extends string>({ value, set, opts, id }: { value: T; set: (v: T) => void; opts: readonly (readonly [T, string])[]; id: string }) {
+  return <div className="flex rounded-full bg-raise p-1 text-sm">{opts.map(([k, l]) => <button key={k} onClick={() => set(k)} aria-pressed={value === k} className={'relative flex-1 rounded-full px-3 py-2 font-medium ' + (value === k ? 'text-ink-900' : 'text-mut')}>
+    {value === k && <motion.span layoutId={id} className="absolute inset-0 rounded-full bg-ember" transition={spring} />}<span className="relative">{l}</span></button>)}</div>
+}
+function Muscles({ start }: { start: (c?: Session) => void }) {
+  const s = useStore(); const p = s.profile
+  const [g, setG] = useState<string | null>(null); const [hover, setHover] = useState<string | null>(null); const [view, setView] = useState<'front' | 'side' | 'back'>('front'); const [gear, setGear] = useState<'g' | 'd' | 'c'>(p.gear); const [open, setOpen] = useState<string | null>(null)
+  const list = g ? LIB.filter(l => l.m === g && l.q.includes(gear)) : []
+  const needs = [...new Set(list.map(l => l.r[1]))]
+  const choose = (x: string) => { setG(x); setOpen(null); requestAnimationFrame(() => document.getElementById('mus-info')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
+  return <>
+    <section className="relative overflow-hidden rounded-[28px] border border-line bg-card">
+      <div className="hero absolute inset-x-0 top-0 h-56 opacity-70" /><div className="absolute left-1/2 top-24 h-56 w-56 -translate-x-1/2 rounded-full bg-mint/10 blur-3xl" />
+      <Suspense fallback={<div className="grid h-[420px] place-items-center"><motion.span animate={{ opacity: [.4, 1, .4] }} transition={{ repeat: Infinity, duration: 1.4 }} className="text-sm text-mut">Cargando cuerpo 3D…</motion.span></div>}>
+        <div className="relative"><Body3D value={g} view={view} onPick={choose} onHover={setHover} /></div></Suspense>
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4">
+        <AnimatePresence mode="wait"><motion.p key={hover ?? g ?? 'hint'} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: .16 }}
+          className={'rounded-full px-3 py-1.5 text-sm font-semibold ' + (hover ?? g ? 'bg-ember text-ink-900' : 'glass border border-line text-ink')}>{hover ?? g ? GROUPS[(hover ?? g)!] : 'Toca un músculo'}</motion.p></AnimatePresence>
+        <span className="glass rounded-full border border-line px-3 py-1.5 text-xs text-mut">Arrastra para girar</span></div>
+      <div className="absolute inset-x-0 bottom-4 flex justify-center"><div className="glass w-64 rounded-full border border-line"><Seg id="bview" value={view} set={setView} opts={[['front', 'De frente'], ['side', 'De lado'], ['back', 'De espalda']]} /></div></div>
+    </section>
+    <div className="flex flex-wrap justify-center gap-2">{Object.keys(GROUPS).map(k => <button key={k} onClick={() => choose(k)} aria-pressed={g === k} className={'rounded-full border px-3 py-1.5 text-sm ' + (g === k ? 'border-ember bg-ember text-ink-900' : 'border-line text-ink')}>{GROUPS[k]}</button>)}</div>
+    <AnimatePresence mode="wait">{g && <motion.section id="mus-info" key={g} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .22 }} className="scroll-mt-4 overflow-hidden rounded-[28px] border border-line bg-card">
+      <div className="hero-soft p-5"><p className="display text-3xl">{GROUPS[g]}</p><p className="mt-1 text-sm text-mut">{ABOUT[g]}</p>
+        {p.skip.includes(g) && <p className="mt-2 text-xs text-ember">Tu rutina no entrena este músculo, pero aquí lo tienes.</p>}
+        <div className="mt-4"><Seg id="bgear" value={gear} set={setGear} opts={GEAR} /></div></div>
+      <div className="border-t border-line px-5 py-4"><p className="text-xs font-semibold uppercase tracking-wider text-mut">Lo que necesitas</p>
+        <div className="mt-2 flex flex-wrap gap-2">{needs.length ? needs.map(n => <span key={n} className="rounded-full bg-raise px-3 py-1 text-sm">{n}</span>) : <span className="text-sm text-mut">Nada para este equipo. Prueba otro.</span>}</div></div>
+      <ul>{list.map((l, i) => { const e = { id: l.r[0], name: l.r[0], place: l.r[1], sets: l.r[2], reps: l.r[3], rest: l.r[4], cue: l.r[5], img: l.r[6], inc: 0 }, o = open === e.id
+        return <motion.li key={e.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ ...spring, delay: i * .03 }} className="border-t border-line">
+          <button onClick={() => setOpen(o ? null : e.id)} aria-expanded={o} className="flex w-full items-center gap-3 px-5 py-3 text-left"><Thumb ex={e} /><span className="flex-1"><span className="block font-medium leading-tight">{e.name}</span><span className="text-sm text-mut">{e.sets} × {e.reps} · {e.place}</span></span><motion.span animate={{ rotate: o ? 45 : 0 }} className="text-mut"><Ico d={I.plus} s={18} /></motion.span></button>
+          <AnimatePresence>{o && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-5"><div className="pb-4"><Demo ex={e} /><p className="mt-3 text-sm">{e.cue}</p>
+            <a href={ytUrl(e.name)} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-semibold text-ember">Ver video</a></div></motion.div>}</AnimatePresence></motion.li> })}</ul>
+      {list.length > 0 && <div className="border-t border-line p-4"><Btn className="w-full" onClick={() => start(buildFor([g], { ...p, gear }))}>{`Entrenar ${GROUPS[g]}`}</Btn></div>}
+    </motion.section>}</AnimatePresence>
+  </>
+}
+const WEEK = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+const DAYS_AT: Record<number, number[]> = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] }
+function Week() {
+  const s = useStore(); const p = s.profile
+  const [days, setDays] = useState(Math.min(Math.max(p.days, 2), 6)); const [gear, setGear] = useState<'g' | 'd' | 'c'>(p.gear); const [goal, setGoal] = useState<Profile['goal']>(p.goal); const [open, setOpen] = useState<number | null>(null); const [msg, setMsg] = useState('')
+  const np: Profile = { ...p, days, gear, goal }; const plan = useMemo(() => build(np), [p, days, gear, goal])
+  const at = DAYS_AT[days]
+  const text = () => [t(plan.name), ...WEEK.map((d, i) => { const x = plan.sessions[at.indexOf(i)]; return `${t(d)}: ${x ? `${t(x.focus)}\n` + x.ex.map(e => `  - ${t(e.name)} ${e.sets}x${t(e.reps)}`).join('\n') : t('Descanso')}` })].join('\n')
+  const use = () => { if (window.confirm(t('¿Cambiar tu rutina por este plan? Tu historial y tus medallas se quedan.'))) { set(() => ({ profile: np, routine: plan, next: 0 })); setMsg('Listo, es tu nueva rutina.') } }
+  return <>
+    <section className="grid gap-4 rounded-[28px] border border-line bg-card p-5"><p className="display text-lg">Arma tu semana</p>
+      <div><p className="mb-2 text-sm text-mut">Días de entreno</p><div className="grid grid-cols-5 gap-2">{[2, 3, 4, 5, 6].map(n => <motion.button whileTap={{ scale: .92 }} key={n} onClick={() => { setDays(n); setOpen(null) }} aria-pressed={days === n} className={'display h-12 rounded-xl text-xl ' + (days === n ? 'bg-ember text-ink-900' : 'bg-raise')}>{n}</motion.button>)}</div></div>
+      <div><p className="mb-2 text-sm text-mut">Equipo</p><Seg id="wgear" value={gear} set={setGear} opts={GEAR} /></div>
+      <div><p className="mb-2 text-sm text-mut">Objetivo</p><Seg id="wgoal" value={goal} set={setGoal} opts={[['grasa', 'Bajar grasa'], ['musculo', 'Músculo'], ['fuerza', 'Fuerza']]} /></div></section>
+    <section className="overflow-hidden rounded-[28px] border border-line bg-card"><ul>{WEEK.map((d, i) => { const k = at.indexOf(i), x = plan.sessions[k], o = open === i
+      return <li key={d} className={i ? 'border-t border-line' : ''}>
+        <button disabled={!x} onClick={() => setOpen(o ? null : i)} aria-expanded={x ? o : undefined} className="flex w-full items-center gap-3 px-5 py-3.5 text-left">
+          <span className={'display grid h-10 w-10 flex-none place-items-center rounded-xl text-sm ' + (x ? 'bg-ember text-ink-900' : 'bg-raise text-mut')}>{t(d).slice(0, 3)}</span>
+          <span className="flex-1"><span className={'block font-medium ' + (x ? '' : 'text-mut')}>{x ? x.focus : 'Descanso'}</span>{x && <span className="text-sm text-mut">{x.ex.length} ejercicios</span>}</span>
+          {x && <motion.span animate={{ rotate: o ? 45 : 0 }} className="text-mut"><Ico d={I.plus} s={18} /></motion.span>}</button>
+        <AnimatePresence>{x && o && <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-5">{x.ex.map((e, j) => <li key={e.id + j} className="flex items-center gap-3 py-2 last:pb-4"><Thumb ex={e} /><span className="flex-1"><span className="block text-sm font-medium leading-tight">{e.name}</span><span className="text-sm text-mut">{e.sets} × {e.reps}</span></span></li>)}</motion.ul>}</AnimatePresence></li> })}</ul></section>
+    <div className="grid grid-cols-2 gap-2"><Btn kind="soft" onClick={() => copy(text()).then(ok => setMsg(ok ? 'Plan copiado.' : 'El navegador no dejó copiar. Selecciona el texto y cópialo.'))}>Copiar plan</Btn><Btn onClick={use}>Usar como mi rutina</Btn></div>
+    {msg && <p className="text-center text-sm text-ember" role="status">{msg}</p>}
+  </>
+}
+const ACT = [[1.2, 'Nada'], [1.375, '1-3 días'], [1.55, '3-5 días'], [1.725, '6-7 días']] as const
+function Kcal() {
+  const s = useStore(); const p = s.profile
+  const [us, setUs] = useState<'m' | 'us'>(s.show === 'lb' ? 'us' : 'm'); const [sex, setSex] = useState<'h' | 'm'>('h'); const [age, setAge] = useState(p.age || 21); const [kg, setKg] = useState(p.weight || 70); const [cm, setCm] = useState(p.height || 172)
+  const [act, setAct] = useState(p.days >= 6 ? 3 : p.days >= 3 ? 2 : 1); const [goal, setGoal] = useState<'bajar' | 'igual' | 'subir'>(p.goal === 'grasa' ? 'bajar' : p.goal === 'musculo' ? 'subir' : 'igual')
+  const bmr = 10 * kg + 6.25 * cm - 5 * age + (sex === 'h' ? 5 : -161), keep = Math.round(bmr * ACT[act][0] / 10) * 10
+  const kcal = Math.round(keep * { bajar: .8, igual: 1, subir: 1.1 }[goal] / 10) * 10
+  const prot = Math.round(kg * (goal === 'bajar' ? 2.2 : 2)), fat = Math.round(kcal * .25 / 9), carb = Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4))
+  const macros = [['Proteína', prot, prot * 4, 'bg-ember'], ['Carbohidratos', carb, carb * 4, 'bg-mint'], ['Grasa', fat, fat * 9, 'bg-[#8fb0a9]']] as const
+  const w = us === 'us' ? Math.round(kg * KG) : kg, h = us === 'us' ? Math.round(cm / 2.54) : cm
+  return <>
+    <section className="relative overflow-hidden rounded-[28px] border border-line bg-card p-5"><div className="hero absolute inset-0 opacity-80" />
+      <div className="relative"><p className="text-sm text-white/80">Para tu objetivo, come al día</p>
+        <p className="display mt-2 text-7xl text-ember"><Count v={kcal} /></p><p className="display text-xl">kcal</p>
+        <p className="mt-2 text-sm text-white/80">Mantener tu peso: {keep} kcal</p>
+        <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-black/30">{macros.map(([l, , k, c]) => <motion.span key={l} animate={{ width: `${Math.round(k / Math.max(kcal, 1) * 100)}%` }} transition={spring} className={c} />)}</div>
+        <div className="mt-3 grid grid-cols-3 gap-2">{macros.map(([l, g, , c]) => <div key={l} className="rounded-2xl bg-black/25 p-3"><span className={'mb-2 block h-1.5 w-6 rounded-full ' + c} /><p className="display text-2xl">{g} g</p><p className="text-xs text-white/80">{l}</p></div>)}</div></div></section>
+    <section className="grid gap-4 rounded-[28px] border border-line bg-card p-5">
+      <div className="grid grid-cols-2 gap-2"><Seg id="ksex" value={sex} set={setSex} opts={[['h', 'Hombre'], ['m', 'Mujer']]} /><Seg id="kunit" value={us} set={setUs} opts={[['m', 'kg · cm'], ['us', 'lb · in']]} /></div>
+      <div className="grid gap-2">{([['Edad', age, 1, setAge, 'años'], ['Peso', w, 1, (n: number) => setKg(us === 'us' ? +(n / KG).toFixed(1) : n), us === 'us' ? 'lb' : 'kg'], ['Estatura', h, 1, (n: number) => setCm(us === 'us' ? Math.round(n * 2.54) : n), us === 'us' ? 'in' : 'cm']] as const).map(([l, v, st, on, u]) =>
+        <div key={l} className="flex items-center gap-3"><span className="w-20 text-sm text-mut">{l}</span><Stepper v={v} on={on} step={st} label={l} /><span className="w-10 text-sm text-mut">{u}</span></div>)}</div>
+      <div><p className="mb-2 text-sm text-mut">¿Cuántos días entrenas por semana?</p><div className="grid grid-cols-4 gap-2">{ACT.map(([, l], i) => <button key={l} onClick={() => setAct(i)} aria-pressed={act === i} className={'h-11 rounded-xl text-sm font-medium ' + (act === i ? 'bg-ember text-ink-900' : 'bg-raise')}>{l}</button>)}</div></div>
+      <div><p className="mb-2 text-sm text-mut">Objetivo</p><Seg id="kgoal" value={goal} set={setGoal} opts={[['bajar', 'Bajar grasa'], ['igual', 'Mantener'], ['subir', 'Ganar músculo']]} /></div>
+      <p className="text-xs text-mut">Fórmula Mifflin-St Jeor. Es un punto de partida: si en 2 o 3 semanas tu peso no va hacia tu objetivo, ajusta 100 a 200 kcal. No reemplaza a un nutricionista.</p></section>
+  </>
+}
+function Guide({ start }: { start: (c?: Session) => void }) {
+  const [seg, setSeg] = useState<'cuerpo' | 'semana' | 'comida'>('cuerpo')
+  return <div className="grid gap-4">
+    <div><p className="text-mut">Guía gratis, a tu medida</p><h1 className="display mt-2 text-5xl">{{ cuerpo: <>Toca un<br /><span className="text-ember">músculo</span></>, semana: <>Tu plan<br /><span className="text-ember">semanal</span></>, comida: <>Cuánto<br /><span className="text-ember">comer</span></> }[seg]}</h1></div>
+    <Seg id="gseg" value={seg} set={setSeg} opts={[['cuerpo', 'Músculos'], ['semana', 'Semana'], ['comida', 'Calorías']]} />
+    <AnimatePresence mode="wait"><motion.div key={seg} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .2 }} className="grid gap-4">
+      {seg === 'cuerpo' ? <Muscles start={start} /> : seg === 'semana' ? <Week /> : <Kcal />}</motion.div></AnimatePresence>
+  </div>
+}
+
 export default function App() {
   useEffect(() => { finishLogin().then(r => { if (r) { sessionStorage.setItem('rep:sp-open', '1'); if (r !== 'ok') sessionStorage.setItem('rep:sp-msg', r); window.dispatchEvent(new Event('rep:sp')) } }) }, [])
-  const s = useStore(); const [tab, setTab] = useState<'hoy' | 'retos' | 'progreso' | 'perfil'>('hoy'); const [live, setLive] = useState<false | { c?: Session }>(() => { try { const d = JSON.parse(localStorage.getItem('rep:live') || 'null'); return d ? { c: d.custom ?? undefined } : false } catch { return false } }); const [stretch, setStretch] = useState(false)
+  const s = useStore(); const [tab, setTab] = useState<'hoy' | 'guia' | 'retos' | 'progreso' | 'perfil'>('hoy'); const [live, setLive] = useState<false | { c?: Session }>(() => { try { const d = JSON.parse(localStorage.getItem('rep:live') || 'null'); return d ? { c: d.custom ?? undefined } : false } catch { return false } }); const [stretch, setStretch] = useState(false)
   const [music, setMusic] = useState(() => { if (localStorage.getItem('rep:live')) return false; const o = sessionStorage.getItem('rep:sp-open'); sessionStorage.removeItem('rep:sp-open'); return !!o })
   useEffect(() => { const f = () => { if (!localStorage.getItem('rep:live')) { sessionStorage.removeItem('rep:sp-open'); setMusic(true) } }; addEventListener('rep:sp', f); return () => removeEventListener('rep:sp', f) }, [])
   const shell = (c: ReactNode) => <MotionConfig reducedMotion="user"><XpFloat /><Rewards />{c}</MotionConfig>
   if (!s.ready) return <MotionConfig reducedMotion="user"><div className="mx-auto max-w-md"><Setup /></div></MotionConfig>
   if (live) return shell(<div className="mx-auto max-w-md"><Workout custom={live.c} close={() => setLive(false)} /></div>)
   if (stretch) { const N = s.routine.sessions.length; return shell(<div className="mx-auto max-w-md"><Stretch list={stretchFor(s.routine.sessions[s.next % N].ex)} close={() => setStretch(false)} /></div>) }
-  const tabs = [['hoy', 'Hoy', I.home], ['retos', 'Retos', I.trophy], ['progreso', 'Progreso', I.chart], ['perfil', 'Perfil', I.user]] as const
+  const tabs = [['hoy', 'Hoy', I.home], ['guia', 'Cuerpo', I.body], ['retos', 'Retos', I.trophy], ['progreso', 'Progreso', I.chart], ['perfil', 'Perfil', I.user]] as const
   return shell(
     <div className="mx-auto min-h-dvh max-w-md px-5 pb-32 pt-[max(24px,env(safe-area-inset-top))]">
       <MiniPlayer className="mb-4" open={() => setMusic(true)} />
       <AnimatePresence mode="wait"><motion.main key={tab} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .22 }}>
-        {tab === 'hoy' ? <Today start={c => setLive({ c })} stretch={() => setStretch(true)} /> : tab === 'retos' ? <Challenges /> : tab === 'progreso' ? <Progress /> : <Me />}</motion.main></AnimatePresence>
-      <nav className="glass fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-5 rounded-[26px] border border-line px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2">
-        {tabs.map(([k, l, d]) => <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? 'page' : undefined} className={`relative grid justify-items-center gap-1 rounded-2xl py-2 ${en ? 'text-[11px]' : 'text-xs'} ${tab === k ? 'text-ink-900' : 'text-mut'}`}>
+        {tab === 'hoy' ? <Today start={c => setLive({ c })} stretch={() => setStretch(true)} /> : tab === 'guia' ? <Guide start={c => setLive({ c })} /> : tab === 'retos' ? <Challenges /> : tab === 'progreso' ? <Progress /> : <Me />}</motion.main></AnimatePresence>
+      <nav className="glass fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-6 rounded-[26px] border border-line px-1.5 pb-[max(8px,env(safe-area-inset-bottom))] pt-2">
+        {tabs.map(([k, l, d]) => <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? 'page' : undefined} className={`relative grid justify-items-center gap-1 rounded-2xl py-2 ${en ? 'text-[10px]' : 'text-[11px]'} ${tab === k ? 'text-ink-900' : 'text-mut'}`}>
           {tab === k && <motion.span layoutId="pill" transition={spring} className="absolute inset-0 rounded-2xl bg-ember" />}<span className="relative"><Ico d={d} /></span><span className="relative font-medium">{l}</span></button>)}
-        <button onClick={() => setMusic(true)} aria-label="Música" className="relative grid justify-items-center gap-1 rounded-2xl py-2 text-xs text-[#1ed760]"><Ico d={I.music} /><span className="font-medium">Música</span></button>
+        <button onClick={() => setMusic(true)} aria-label="Música" className="relative grid justify-items-center gap-1 rounded-2xl py-2 text-[11px] text-[#1ed760]"><Ico d={I.music} /><span className="font-medium">Música</span></button>
       </nav>
       <Music open={music} close={() => setMusic(false)} />
     </div>
