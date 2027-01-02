@@ -14,7 +14,7 @@ const UP = V(0, 1, 0)
 const AZ: Record<View, number> = { front: 0, side: Math.PI / 2, back: Math.PI }
 
 /* Perfil del torso (radio, altura). El corte es una elipse: ancho = r, fondo = r * DEPTH. */
-const TORSO: [number, number][] = [[.001, .86], [.15, .885], [.168, .94], [.156, 1.02], [.14, 1.09], [.146, 1.16], [.16, 1.24], [.174, 1.32], [.18, 1.38], [.176, 1.44], [.15, 1.49], [.085, 1.525], [.05, 1.54], [.001, 1.545]]
+const TORSO: [number, number][] = [[.001, .86], [.15, .885], [.168, .94], [.156, 1.02], [.136, 1.09], [.142, 1.16], [.16, 1.24], [.178, 1.32], [.19, 1.38], [.186, 1.44], [.15, 1.49], [.085, 1.525], [.05, 1.54], [.001, 1.545]]
 const DEPTH = .62
 const rAt = (y: number) => { for (let i = 1; i < TORSO.length; i++) { const [r0, y0] = TORSO[i - 1], [r1, y1] = TORSO[i]; if (y <= y1) return r0 + (r1 - r0) * (y - y0) / (y1 - y0) } return 0 }
 /** Punto de la piel del torso a esa altura y ese ancho, por delante (s = 1) o por detrás (s = -1). */
@@ -49,7 +49,7 @@ export default function Body3D({ value, view, onPick, onHover }: Props) {
     const scene = new THREE.Scene()
     const pmrem = new THREE.PMREMGenerator(renderer); const room = new RoomEnvironment()
     const env = pmrem.fromScene(room, .04).texture; scene.environment = env; scene.environmentIntensity = .55
-    const camera = new THREE.PerspectiveCamera(28, 1, .1, 30); camera.position.set(0, 1.05, 4.1)
+    const camera = new THREE.PerspectiveCamera(26, 1, .1, 30); camera.position.set(0, 1.02, 4.25)
 
     const key = new THREE.DirectionalLight('#ffffff', 2.4); key.position.set(1.6, 2.6, 2.8); scene.add(key)
     const rim = new THREE.DirectionalLight('#3fe0c0', 3.2); rim.position.set(-2.4, 1.8, -2.6); scene.add(rim)
@@ -57,7 +57,7 @@ export default function Body3D({ value, view, onPick, onHover }: Props) {
     scene.add(new THREE.HemisphereLight('#cfeee6', '#07100f', .5))
 
     /* Maniquí */
-    const skinMat = new THREE.MeshPhysicalMaterial({ color: '#12302b', roughness: .5, clearcoat: .35, clearcoatRoughness: .45, sheen: .6, sheenColor: new THREE.Color('#3fe0c0'), sheenRoughness: .5 })
+    const skinMat = new THREE.MeshPhysicalMaterial({ color: '#0b201c', roughness: .62, clearcoat: .25, clearcoatRoughness: .5, sheen: .35, sheenColor: new THREE.Color('#3fe0c0'), sheenRoughness: .5 })
     const body = new THREE.Group(); scene.add(body)
     const geos: THREE.BufferGeometry[] = []
     const add = (g: THREE.BufferGeometry, mat: THREE.Material, p?: THREE.Vector3) => { geos.push(g); const m = new THREE.Mesh(g, mat); if (p) m.position.copy(p); body.add(m); return m }
@@ -80,12 +80,12 @@ export default function Body3D({ value, view, onPick, onHover }: Props) {
     /* Músculos: un material por grupo, para pintarlos juntos */
     const GROUPS = ['pecho', 'espalda', 'hombro', 'biceps', 'triceps', 'core', 'pierna']
     const mats: Record<string, THREE.MeshPhysicalMaterial> = {}
-    for (const g of GROUPS) mats[g] = new THREE.MeshPhysicalMaterial({ color: '#2b5a50', roughness: .38, clearcoat: .7, clearcoatRoughness: .3, sheen: .4, sheenColor: new THREE.Color('#9ff5e0'), emissive: new THREE.Color('#e2f53c'), emissiveIntensity: 0 })
+    for (const g of GROUPS) mats[g] = new THREE.MeshPhysicalMaterial({ color: '#2e6a5d', roughness: .38, clearcoat: .7, clearcoatRoughness: .3, sheen: .4, sheenColor: new THREE.Color('#9ff5e0'), emissive: new THREE.Color('#e2f53c'), emissiveIntensity: 0 })
     const hits: THREE.Mesh[] = []
     const mus = (g: string, geo: THREE.BufferGeometry, p?: THREE.Vector3) => { const m = add(geo, mats[g], p); m.userData.g = g; hits.push(m); return m }
     for (const { s, A, E, H, K, N } of joints) {
       const pec = mus('pecho', ell(.086, .058, .036), skin(s * .082, 1.35, 1, -.012)); pec.rotation.set(-.12, s * .28, s * -.16)
-      mus('hombro', ell(.062, .074, .064), V(s * .208, 1.418, .002)).rotation.z = s * -.35
+      mus('hombro', ell(.056, .066, .058), V(s * .206, 1.428, .002)).rotation.z = s * -.35
       place(mus('biceps', ell(.037, .088, .034)), A, E, .5, V(s * .004, 0, .027))
       place(mus('triceps', ell(.039, .095, .035)), A, E, .46, V(s * .006, 0, -.03))
       const lat = mus('espalda', ell(.072, .13, .036), skin(s * .095, 1.27, -1, -.016)); lat.rotation.set(.1, s * -.35, s * .22)
@@ -114,14 +114,14 @@ export default function Body3D({ value, view, onPick, onHover }: Props) {
 
     /* Cámara: gira alrededor, sin desplazar, con un poco de zoom */
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(0, .93, 0); controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = .08
+    controls.target.set(0, .9, 0); controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = .08
     controls.minDistance = 2.6; controls.maxDistance = 5; controls.minPolarAngle = 1.05; controls.maxPolarAngle = 1.85; controls.rotateSpeed = .8
     controls.autoRotate = !calm; controls.autoRotateSpeed = .7; controls.update()
     renderer.domElement.style.touchAction = 'pan-y'
 
     let selected: string | null = null, hover: string | null = null, goal: number | null = null
     const paint = () => { for (const g of GROUPS) { const m = mats[g], on = g === selected, h = g === hover
-      m.color.set(on ? '#e2f53c' : h ? '#3d7a6c' : '#2b5a50'); m.emissive.set(on ? '#b8cc1f' : '#e2f53c'); m.emissiveIntensity = on ? .35 : h ? .12 : 0 } }
+      m.color.set(on ? '#e2f53c' : h ? '#4a9a86' : '#2e6a5d'); m.emissive.set(on ? '#b8cc1f' : '#e2f53c'); m.emissiveIntensity = on ? .35 : h ? .12 : 0 } }
     const stop = () => { controls.autoRotate = false }
     api.current = {
       select: g => { selected = g; paint() },
@@ -170,5 +170,5 @@ export default function Body3D({ value, view, onPick, onHover }: Props) {
   useEffect(() => { api.current?.select(value) }, [value])
   const first = useRef(true)
   useEffect(() => { if (first.current) { first.current = false; return } api.current?.turn(view) }, [view])
-  return <div ref={host} className="h-[420px] w-full" role="img" aria-label="Cuerpo 3D: toca un músculo para ver sus ejercicios" />
+  return <div ref={host} className="h-[460px] w-full" role="img" aria-label="Cuerpo 3D: toca un músculo para ver sus ejercicios" />
 }
