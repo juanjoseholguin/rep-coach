@@ -49,7 +49,7 @@ export default function Body3D({ value, view, onPick, onHover }: Props) {
     const scene = new THREE.Scene()
     const pmrem = new THREE.PMREMGenerator(renderer); const room = new RoomEnvironment()
     const env = pmrem.fromScene(room, .04).texture; scene.environment = env; scene.environmentIntensity = .55
-    const camera = new THREE.PerspectiveCamera(26, 1, .1, 30); camera.position.set(0, 1.02, 4.25)
+    const camera = new THREE.PerspectiveCamera(26, 1, .1, 30); camera.position.set(0, .98, 4.55)
 
     const key = new THREE.DirectionalLight('#ffffff', 2.4); key.position.set(1.6, 2.6, 2.8); scene.add(key)
     const rim = new THREE.DirectionalLight('#3fe0c0', 3.2); rim.position.set(-2.4, 1.8, -2.6); scene.add(rim)
@@ -114,8 +114,8 @@ export default function Body3D({ value, view, onPick, onHover }: Props) {
 
     /* Cámara: gira alrededor, sin desplazar, con un poco de zoom */
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(0, .9, 0); controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = .08
-    controls.minDistance = 2.6; controls.maxDistance = 5; controls.minPolarAngle = 1.05; controls.maxPolarAngle = 1.85; controls.rotateSpeed = .8
+    controls.target.set(0, .8, 0); controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = .08
+    controls.minDistance = 2.6; controls.maxDistance = 5.4; controls.minPolarAngle = 1.05; controls.maxPolarAngle = 1.85; controls.rotateSpeed = .8
     controls.autoRotate = !calm; controls.autoRotateSpeed = .7; controls.update()
     renderer.domElement.style.touchAction = 'pan-y'
 

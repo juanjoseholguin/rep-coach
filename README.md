@@ -9,6 +9,7 @@ The interface is in English, or in Spanish if your browser is. You can switch it
 
 ## What it does
 - Sessions with a short warm-up, optional stretching kept apart, a rest timer, and a hold timer that counts both sides on "per side" exercises.
+- A Body tab: tap a muscle on a 3D body (Three.js) to see its exercises and the gear they need, build a weekly plan, and get a daily calorie and macro target (Mifflin-St Jeor).
 - Real alternatives for every exercise, "Machine taken: do it at the end", and a body map to switch muscle.
 - Weights in kg or lb that you can type in. An edited set is copied to the ones after it.
 - Picks up the session where you left it if you close the app.
@@ -17,7 +18,7 @@ The interface is in English, or in Spanish if your browser is. You can switch it
 - 3D medals and a profile avatar that plays a sport.
 
 ## Stack
-Vite, React 19, TypeScript, Tailwind CSS v4 and Motion. Deployed on Vercel.
+Vite, React 19, TypeScript, Tailwind CSS v4, Motion and Three.js. Deployed on Vercel.
 
 The routine and the saved data stay in Spanish. A small JSX runtime (`src/jsx`) translates the text as it is drawn, using the dictionary in `src/i18n.ts`, so changing the language never touches your history.
 
