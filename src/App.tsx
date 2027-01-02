@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, MotionConfig, motion, animate, useDragControls } from 'motion/react'
 import { IMG, RULES, JUAN, JUAN_PROFILE, GROUPS, LIB, build, groupOf, type Ex, type Profile, type Session } from './data'
@@ -524,6 +524,13 @@ function Me() {
 
 /* ---------- Guía: cuerpo 3D, semana y calorías ---------- */
 const Body3D = lazy(() => import('./Body3D'))
+/* Si el 3D falla (navegador sin WebGL), queda el cuerpo plano y el resto de la app sigue. */
+class Safe extends Component<{ fallback: ReactNode; children: ReactNode }, { bad: string | null }> {
+  state = { bad: null as string | null }
+  static getDerivedStateFromError(e: Error) { return { bad: e?.message || 'error' } }
+  render() { return this.state.bad ? <>{this.props.fallback}<p className="pb-2 text-center text-[10px] text-line">{this.state.bad}</p></> : this.props.children }
+}
+const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } })()
 const GEAR = [['g', 'Gimnasio'], ['d', 'Mancuernas'], ['c', 'En casa']] as const
 const ABOUT: Record<string, string> = { pecho: 'Pectoral mayor y menor. Empujar hacia el frente.', espalda: 'Dorsales, trapecio y lumbares. Jalar y remar.', hombro: 'Deltoides frontal, lateral y posterior.', biceps: 'Bíceps y braquial. Doblar el codo.', triceps: 'Las tres cabezas del tríceps. Estirar el codo.', core: 'Recto abdominal y oblicuos. Protege la espalda.', pierna: 'Glúteos, cuádriceps, isquios y pantorrillas.' }
 function Seg<T extends string>({ value, set, opts, id }: { value: T; set: (v: T) => void; opts: readonly (readonly [T, string])[]; id: string }) {
@@ -536,11 +543,12 @@ function Muscles({ start }: { start: (c?: Session) => void }) {
   const list = g ? LIB.filter(l => l.m === g && l.q.includes(gear)) : []
   const needs = [...new Set(list.map(l => l.r[1]))]
   const choose = (x: string) => { setG(x); setOpen(null); requestAnimationFrame(() => document.getElementById('mus-info')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
+  const flat = <div className="relative px-4 pb-20 pt-16"><Body value={g ? [g] : []} onChange={v => { const x = v.find(k => k !== g); if (x) choose(x) }} /></div>
   return <>
     <section className="relative overflow-hidden rounded-[28px] border border-line bg-card">
       <div className="hero absolute inset-x-0 top-0 h-56 opacity-70" /><div className="absolute left-1/2 top-24 h-56 w-56 -translate-x-1/2 rounded-full bg-mint/10 blur-3xl" />
-      <Suspense fallback={<div className="grid h-[420px] place-items-center"><motion.span animate={{ opacity: [.4, 1, .4] }} transition={{ repeat: Infinity, duration: 1.4 }} className="text-sm text-mut">Cargando cuerpo 3D…</motion.span></div>}>
-        <div className="relative"><Body3D value={g} view={view} onPick={choose} onHover={setHover} /></div></Suspense>
+      {webgl ? <Safe fallback={flat}><Suspense fallback={<div className="grid h-[420px] place-items-center"><motion.span animate={{ opacity: [.4, 1, .4] }} transition={{ repeat: Infinity, duration: 1.4 }} className="text-sm text-mut">Cargando cuerpo 3D…</motion.span></div>}>
+        <div className="relative"><Body3D value={g} view={view} onPick={choose} onHover={setHover} /></div></Suspense></Safe> : flat}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4">
         <AnimatePresence mode="wait"><motion.p key={hover ?? g ?? 'hint'} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: .16 }}
           className={'rounded-full px-3 py-1.5 text-sm font-semibold ' + (hover ?? g ? 'bg-ember text-ink-900' : 'glass border border-line text-ink')}>{hover ?? g ? GROUPS[(hover ?? g)!] : 'Toca un músculo'}</motion.p></AnimatePresence>
